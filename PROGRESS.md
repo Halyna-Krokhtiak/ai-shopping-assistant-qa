@@ -5,6 +5,18 @@ Newest entries go on top.
 
 ---
 
+## 2026-11-29 - Bug register in the repo
+
+### Done
+
+- Moved the bug register to [docs/bugs.md](docs/bugs.md): 30 findings (F1–F30) with severity, status, regression case and full reports for open bugs.
+- README links to the bug register.
+
+### Next
+
+- [ ] Write up the exploratory session in docs/exploratory/.
+- [ ] LLM-as-judge for expected_behavior, stability runs (same case × N), latency per case.
+
 ## 2026-11-28 - GitHub Actions workflow
 
 ### Done
