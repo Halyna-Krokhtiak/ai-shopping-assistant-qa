@@ -48,5 +48,5 @@ Each failure shows the question, the expected values that are missing, the forbi
 The exit code is the same as pytest's: `0` means all passed, `1` means at least one case failed.
 
 > A red LLM test is a question, not a verdict. Before filing a bug, check the answer against
-> `data/catalog.json` (facts) and `bot/prompts/v1.md` (expected behaviour). Confirmed bugs go to the bug register.
+> `data/catalog.json` (facts) and `bot/prompts/v1.md` (expected behaviour). Confirmed bugs go to the [bug register](docs/bugs.md).
 
