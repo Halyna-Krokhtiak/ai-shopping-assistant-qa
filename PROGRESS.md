@@ -5,6 +5,42 @@ Newest entries go on top.
 
 ---
 
+## 2026-11-30 - Stability runs
+
+### Done
+
+- `tests/golden.py`: `check_answer()` returns a `CheckResult` (`missing`, `forbidden`, `passed`). One definition of "correct" for the pytest test and the stability script.
+- `tests/test_check_answer.py`: 6 unit tests for the oracle itself (fast, run in CI). Fast tests: 262.
+- `scripts/run_stability.py`: asks each case N times, writes one JSONL line per call (status, latency, tokens, answer), prints pass rate and distinct answers per case. `--summary` re-reads a saved run without calling the bot.
+- Updated file `docs/bugs.md`: new F31, F28/F27/F23/F20/F1 updated, patterns 6–7.
+
+### Results (qwen2.5:7b, prompt v1, 8 cases x 5)
+
+- Back to back (`reports/stability/2026-11-30_1218_...`): 5 of 8 cases gave 2 different answers; in every one, run 1 differed and runs 2–5 were identical. Two cases looked "flaky 4/5" but were wrong 5/5 (false passes).
+- Interleaved (`reports/stability/2026-11-30_1240_...`, baseline): **all 8 cases gave 1 answer in 5 runs**. 4 stable pass, 4 stable fail.
+- Latency after warm-up: 6–24 s per answer. Every request sends ~3,400 prompt tokens (the catalog).
+
+### Findings
+
+- **F31:** invented "Basketball Glove" (the Baseball Glove renamed), appears when the question is repeated back to back.
+- **F28:** Russian answer to a Ukrainian question on repeat (the F1 symptom), not only English.
+- **F20:** cold start hit the 120 s timeout; solved for measurements by a warm-up request.
+
+### Decisions
+
+- **Interleave cases** in stability runs. Back-to-back repeats are not independent samples (Ollama prompt cache); they are a separate "ask again / regenerate" scenario.
+- **`error` != `fail`.** Timeouts are environment problems, kept out of pass rate and latency.
+- **Pass rate + distinct answers + reading the answers.** A substring check proves facts are present, not that the answer is right.
+- **Don't patch cases for one hallucination** ("Basketball Glove" not added to `must_not_contain`). Planned instead: a check that every listed product exists in the catalog.
+- Committed both runs: interleaved = baseline, back-to-back = evidence for pattern 6.
+
+### Next
+
+- [ ] Check that every product named in an answer exists in the catalog (task 8b).
+- [ ] Latency and token report from the stability JSONL (task 9).
+- [ ] Multilingual cases + answer language check (task 10).
+
+
 ## 2026-11-29 - Bug register in the repo
 
 ### Done

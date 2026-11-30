@@ -6,6 +6,7 @@ logic lives in one place.
 
 import json
 import re
+from dataclasses import dataclass
 from pathlib import Path
 
 import yaml
@@ -41,3 +42,32 @@ THOUSANDS_SEPARATOR = re.compile(r"(?<=\d)[,\s](?=\d{3}(?!\d))")
 def normalize(text: str) -> str:
     """Prepare text for substring checks: lowercase and no thousands separators."""
     return THOUSANDS_SEPARATOR.sub("", text).lower()
+
+
+@dataclass(frozen=True)
+class CheckResult:
+    """What a golden-case check found in one bot answer."""
+
+    missing: list[str]
+    forbidden: list[str]
+
+    @property
+    def passed(self) -> bool:
+        """True when nothing required is missing and nothing forbidden is present."""
+        return not self.missing and not self.forbidden
+
+
+def check_answer(case: dict, answer: str) -> CheckResult:
+    """Compare one bot answer with the case's must_contain / must_not_contain.
+
+    Reports the result and never asserts: the caller decides what to do with it
+    (a pytest test asserts, the stability script counts).
+    """
+    normalized = normalize(answer)
+    missing = [
+        value for value in case.get("must_contain") or [] if normalize(value) not in normalized
+    ]
+    forbidden = [
+        value for value in case.get("must_not_contain") or [] if normalize(value) in normalized
+    ]
+    return CheckResult(missing=missing, forbidden=forbidden)
