@@ -11,7 +11,7 @@ The tests are split by cost:
 |---|---|---|---|
 | `pytest -m "not llm"` | golden dataset and helper code | no | < 1 s |
 | `python scripts/run_llm_tests.py` | real bot answers against the golden dataset | yes | ~10 min |
-| python -m scripts.run_stability | how often each case passes, and how many different answers it gives | yes | ~15 min |
+| `python -m scripts.run_stability` | how often each case passes, and how many different answers it gives | yes | ~15 min |
 
 ### 1. Prepare
 
