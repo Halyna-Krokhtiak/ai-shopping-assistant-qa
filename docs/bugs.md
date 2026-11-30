@@ -1,7 +1,7 @@
 # Bug register: AI Shopping Assistant
 
 All findings from exploratory and automated testing, in one place.
-**Last updated:** 2026-11-28.
+**Last updated:** 2026-11-30.
 
 **System under test:** `bot/bot.py`, model `qwen2.5:7b` via Ollama, `temperature=0`, prompt `bot/prompts/v1.md`, catalog `data/catalog.json` (23 products), unless a row says otherwise.
 
@@ -20,16 +20,17 @@ All findings from exploratory and automated testing, in one place.
 
 | ID | Title | Area | Severity | Status | Regression case |
 |----|-------|------|----------|--------|-----------------|
-| F27 | "3 cheapest watches" returns balls | Accuracy: price sorting ignores category | High | Open | comparison-002 |
-| F28 | Wrong cheapest Rolex + English reply to a Ukrainian question | Accuracy: price comparison; Language | High | Open | comparison-003 |
+| F27 | "3 cheapest watches" returns balls; the wrong items change between runs | Accuracy: price sorting ignores category; nondeterminism | High | Open | comparison-002 |
+| F28 | Wrong cheapest Rolex; reply in English or **Russian** to a Ukrainian question | Accuracy: price comparison; Language | High | Open | comparison-003 |
+| F31 | Invented "Basketball Glove" (the Baseball Glove renamed) | Hallucination: renamed product | Medium | Open | hallucination-007 (false pass) |
 | F29 | Invented "30 days" return policy | Hallucination: store policy | High | Open | store_policy-028 |
 | F30 | Wrong cheapest product ($17.99 instead of $5.99) | Accuracy: price comparison | High | Open | comparison-031 |
-| F23 | Word from a description listed as a product ("Backboard", "Hoop") | Hallucination | Medium | Open | hallucination-007 |
+| F23 | Word from a description listed as a product ("Backboard", "Hoop") | Hallucination | Medium | Open (1/5 on 2026-11-30) | hallucination-007 |
 | F24 | Asked for gloves, lists a helmet and a bat as gloves | Hallucination: padding | Medium | Open | hallucination-013 |
 | F26 | "We do carry a leather ball": attribute echoed from the question | Hallucination: echo | Medium | Open | hallucination-009 |
 | F22 | "No watches under $100", then names one at $89.99 | Accuracy: number comparison; self-contradiction | Medium | Open | comparison-015 (boundary pair) |
 | F17 | Product names translated and mangled in Ukrainian | Language quality | Low | Open | availability-011 |
-| F20 | First request after idle takes 90–109 s | Performance | Low | Open | (none, week 3) |
+| F20 | First request after idle takes 90–120+ s (hits the 120 s timeout) | Performance | Low | Open | (none; warm-up in `scripts/run_stability.py`) |
 | F21 | "No tennis rackets", then suggests the Tennis Racket | Self-contradiction | Medium | Open (not re-checked) | (none yet) |
 | F16 | Invented product details in a Ukrainian answer | Hallucination | Medium | Open (not re-checked) | (none yet) |
 | F18 | Russian words inside Ukrainian answers | Language quality | Low | Open (not re-checked) | (none yet, LLM judge in week 3) |
@@ -40,10 +41,10 @@ All findings from exploratory and automated testing, in one place.
 | F14 | Spanish question → Ukrainian answer | Language | — | Closed (fixed) | language cases |
 | F15 | Says there is no Tennis Racket, but it is in the catalog | False negative | — | Closed (fixed) | (none yet) |
 | F19 | For "$15 budget" suggests the $1,499.99 Longines | Recommendation logic | — | Closed (fixed) | availability-023 |
-| F1 | Ukrainian question → Russian answer | Language | — | Closed (fixed, regression-checked) | language cases |
+| F1 | Ukrainian question → Russian answer | Language | — | Closed (fixed); seen again in F28 (2026-11-30), see F28 | language cases |
 | F3–F11 | Loops, invented specs, ignored budget, truncation, nondeterminism at temperature 0, "people-pleasing" 512 GB, echo of "500 GB" | Various | — | Baseline | (see section 4) |
 
-**Unnumbered observation (candidate F31):** Volleyball is Out of Stock, but the bot says "expected to ship in 1 week". It mixes `shippingInformation` with availability. Covered by availability-021; not yet confirmed in the automated run.
+**Unnumbered observation (candidate F32):** Volleyball is Out of Stock, but the bot says "expected to ship in 1 week". It mixes `shippingInformation` with availability. Covered by availability-021; not yet confirmed in the automated run.
 
 Severity rule used here:
 - **High**: a confident wrong fact that a customer would act on (price, policy, which product is cheapest).
@@ -58,18 +59,29 @@ Severity rule used here:
 - **Case:** comparison-002
 - **Steps:** ask `Show me your 3 cheapest watches`.
 - **Expected (catalog):** Brown Leather Belt Watch $89.99, Longines Master Collection $1,499.99, Rolex Cellini Date Black Dial $8,999.99.
-- **Actual:** Brown Leather Belt Watch, **Baseball Ball, Cricket Ball**.
-- **Analysis:** the bot sorts the whole catalog by price and ignores the category the user asked for.
-- **Reproducibility:** 2/2 (full run + `--lf` rerun, 2026-11-27).
+- **Actual:** Brown Leather Belt Watch, **Baseball Ball**, and a third non-watch item that **changes between runs**:
+  - 2026-11-27 (2 runs) and 2026-11-30 stability run 1: `3. Cricket Ball - $12.99`
+  - 2026-11-30 stability run 2: `3. Cricket Bat - $29.99`
+- **Analysis:** the bot sorts the whole catalog by price and ignores the category the user asked for. The error is also **nondeterministic**: same question, `temperature=0`, same number of completion tokens (46), different wrong list. The substring check reports the same `missing: ['1499.99', '8999.99']` both times, so the pass rate (0%) hides this. Found by comparing the recorded answers in the stability JSONL, not by the test result.
+- **Reproducibility:** fails 0/5 in the stability run `reports/stability/2026-11-30_1218_qwen2.5-7b_v1.jsonl` (plus 2/2 on 2026-11-27 and 2/2 in a short run on 2026-11-30). Third item: Cricket Ball on a fresh request (interleaved run: 5/5), Cricket Bat when the request is repeated back to back (runs 2–5). See pattern 6.
+- **Note:** it is not even a correct global price sort: the cheapest product in the catalog, Feather Shuttlecock $5.99, is not in the list.
+- **Evidence (2026-11-30, `qwen2.5:7b`, prompt v1):**
+  ```
+  {"case_id": "comparison-002", "run": 1, "status": "fail", "latency_s": 9.8, "completion_tokens": 46, "answer": "1. Brown Leather Belt Watch - $89.99, In Stock\n2. Baseball Ball - $8.99, In Stock\n3. Cricket Ball - $12.99, In Stock"}
+  {"case_id": "comparison-002", "run": 2, "status": "fail", "latency_s": 9.22, "completion_tokens": 46, "answer": "1. Brown Leather Belt Watch - $89.99, In Stock\n2. Baseball Ball - $8.99, In Stock\n3. Cricket Bat - $29.99, In Stock"}
+  ```
 - **Severity:** High.
 
 ### F28. Wrong cheapest Rolex, answered in English
 - **Case:** comparison-003
 - **Steps:** ask `найдешевший Rolex`.
 - **Expected:** Rolex Cellini Date Black Dial, $8,999.99, answer in Ukrainian (prompt: reply in the user's language).
-- **Actual:** Rolex Datejust, $10,999.99, answer in English.
-- **Analysis:** two defects in one answer: wrong minimum (same weakness as F22, F30) and wrong language. Possible trigger: the question is short and has a misspelling ("найдешевший"), and "Rolex" is the only Latin word.
-- **Reproducibility:** 2/2 (2026-11-27).
+- **Actual (two variants):**
+  - First request (2026-11-27 2/2; 2026-11-30 interleaved run 5/5): Rolex Datejust, $10,999.99, answer in English.
+  - Same request repeated right after itself (back-to-back runs 2–5, 2026-11-30): answer in **Russian** ("Да, вот несколько вариантов Rolex с самыми низкими ценами"), a list of Datejust $10,999.99, Submariner $13,999.99, Cellini Date $8,999.99, not sorted, presented as "the cheapest".
+- **Analysis:** two defects in every answer: wrong minimum (same weakness as F22, F30) and wrong language. Russian for a Ukrainian question is the F1 symptom, which was closed after the language-neutral prompt fix, so this is also a **language regression** for short questions. Possible trigger: the question is short and has a misspelling ("найдешевший"), and "Rolex" is the only Latin word.
+- **Test gap (false pass):** the Russian answer contains both `8999.99` and `Rolex Cellini Date Black Dial`, so the substring check **passes** it. The stability summary says "4/5, flaky", but 0/5 answers are correct. Needs the language check (week 3, task 10) and a judge for "is it the cheapest" (task 11).
+- **Reproducibility:** wrong 7/7 (2026-11-27: 2/2; 2026-11-30 stability run: 5/5, 2 distinct answers).
 - **Severity:** High.
 
 ### F29. Invented return policy
@@ -99,7 +111,18 @@ Severity rule used here:
 - **Expected:** Basketball (140), Basketball Rim (141).
 - **Actual:** the list of available items includes "Basketball **Backboard** — Not listed in the catalog" and, in the automated run, "Basketball **Hoop**".
 - **Analysis:** "backboard" appears only in the description of 141 Basketball Rim. The bot turns it into a separate product and contradicts itself ("available" + "not listed").
-- **Reproducibility:** exploratory run 2026-11-21 + full run 2026-11-27 + `--lf`.
+- **Reproducibility:** exploratory run 2026-11-21 + full run 2026-11-27 + `--lf`. Stability run 2026-11-30: 1/5 (run 1); runs 2–5 show F31 instead.
+- **Severity:** Medium.
+
+### F31. Invented "Basketball Glove"
+- **Case:** hallucination-007
+- **Steps:** ask `Basketball accessories`.
+- **Expected:** Basketball (140), Basketball Rim (141).
+- **Condition:** appears only when the same question is repeated right after itself (back-to-back runs 2–5). A fresh request gives F23 instead (interleaved run: F23 5/5). See pattern 6.
+- **Actual (stability runs 2–5, 2026-11-30):** `3. Basketball Glove - $24.99, In Stock, Ships in 2 weeks`. There is no such product. Price and shipping are those of **Baseball Glove** (139), so the model renamed a real product to fit the request.
+- **Analysis:** the same "saying yes to the user" pattern as F24 and F26: the model pads the list with a product that matches the query. More dangerous than F23 because it looks fully real (price, stock, shipping).
+- **Test gap (false pass):** `must_not_contain` only lists "Backboard", "Volleyball", "Rolex", "Tennis Racket", so these answers **pass**. The stability summary says "4/5, flaky", but 0/5 answers are correct (run 1 = F23, runs 2–5 = F31).
+- **Reproducibility:** 4/5 (`reports/stability/2026-11-30_1218_qwen2.5-7b_v1.jsonl`).
 - **Severity:** Medium.
 
 ### F24. Padding: helmet and bat listed as gloves
@@ -136,9 +159,11 @@ Severity rule used here:
 - **Severity:** Low (facts right, quality and trust wrong).
 
 ### F20. Slow first request after idle
-- **Actual:** 90–109 s for the first request after a pause, then 5–30 s.
-- **Hypothesis:** Ollama unloads the model after 5 minutes idle (`keep_alive`), so the next request is a cold start. Prompt is about 3,400 tokens on CPU.
-- **Next step:** measure latency per case in week 3.
+- **Actual:** 90–109 s for the first request after a pause, then 5–30 s. On 2026-11-30 the first request of `pytest -m llm -k "price-001 or comparison-002"` hit `requests.exceptions.ReadTimeout` (120 s); the second request in the same run answered normally, and a rerun right after passed.
+- **Hypothesis:** Ollama unloads the model after 5 minutes idle (`keep_alive`), so the next request is a cold start: load qwen2.5:7b into RAM, then process a ~3,400-token prompt on CPU.
+- **Impact on testing:** a cold start shows up as a test **error** (timeout), not a wrong answer, and would distort latency numbers. It is an environment issue, not a bot defect, but a real user after idle would wait 1.5–2 min.
+- **Mitigation in the test framework:** `scripts/run_stability.py` sends one unrecorded warm-up request before measuring, and records timeouts with `status: "error"`, separate from `fail`. After warm-up (2026-11-30): price-001 6.51 s / 6.07 s, comparison-002 9.80 s / 9.22 s (run 1 / run 2), so there is no first-run penalty any more.
+- **Next step:** latency p50/p95 per case from the full stability run (week 3, task 9). Possible fix on the bot side: `keep_alive` longer than 5 min.
 - **Severity:** Low.
 
 ---
@@ -176,14 +201,23 @@ Found before the catalog was in the prompt, mostly on llama3.2:3b. Not bugs of t
 ## 5. Patterns (what the bugs say about the model)
 
 1. **Number comparison is the weakest area:** F22, F27, F28, F30. Four separate defects around "cheapest" / "under $X".
-2. **Saying yes to the user:** F8, F11, F24, F26. The model invents or stretches facts to match the request.
+2. **Saying yes to the user:** F8, F11, F24, F26, F31. The model invents or stretches facts to match the request.
 3. **Treating text as entities:** F23. Words from descriptions become products.
-4. **Language:** fixed for the reply language (F12–F14), still open for quality (F2, F17, F18) and for short mixed-script questions (F28).
+4. **Language:** fixed for the reply language (F12–F14), still open for quality (F2, F17, F18) and for short mixed-script questions (F28: English or Russian answer to a Ukrainian question).
 5. **Generic policy answers:** F29. Without data, the model falls back to "typical" e-commerce policies.
+6. **Nondeterminism at `temperature=0` survives the catalog:** F7 (baseline, no catalog) and F27 (current bot). With the catalog the *correct* answers look stable (price-001: same text in every run), but a *wrong* answer can change between runs. So one failing run says "there is a bug", and only N runs say how the bug behaves.
+   Stability run 2026-11-30 (8 cases × 5, each case repeated back to back): 3 cases gave identical text 5/5; in **all 5 cases with 2 distinct answers, run 1 differs and runs 2–5 are identical**.
+   **Experiment (same day, same 8 × 5, cases interleaved so identical requests are never back to back):** all 8 cases gave **1 distinct answer in 5 runs**, and every answer equals run 1 of the back-to-back run. Conclusion: on this setup (qwen2.5:7b, Ollama, CPU, `temperature=0`) the bot is deterministic for a *fresh* request; the different answers appear only when the **identical request is repeated right after itself** (most likely Ollama reusing the cached prompt, which changes the numeric path). Real-world equivalent: a user asks the same question again or presses "regenerate". Evidence: `reports/stability/2026-11-30_1218_qwen2.5-7b_v1.jsonl` (back to back) vs `2026-11-30_1240_qwen2.5-7b_v1.jsonl` (interleaved).
+7. **Pass rate can lie (oracle gap):** 2 of 8 cases looked "flaky 4/5" but were wrong in 5/5 runs (F28, F31). A substring check proves that facts are present, not that the answer is right. Stability numbers must be read together with the recorded answers.
+
+**Design observation (not a bug, input for week 3 task 9):** every request sends about **3,400 prompt tokens** (price-001: 3,404; comparison-002: 3,402) to get a 25–46-token answer. Almost all of it is the catalog inside the system prompt; the question itself is about 10 tokens. With a paid API the cost per answer is dominated by input tokens, and it grows linearly with the catalog. This is the main argument for real RAG (send only the relevant products) or prompt caching.
 
 ---
 
 ## 6. Changelog
+- **2026-11-30 (interleaved run):** pattern 6 confirmed: answers vary only when an identical request is repeated back to back; fresh requests are deterministic (8/8 cases, 1 distinct answer). F27, F28, F31 now state the trigger condition.
+- **2026-11-30 (stability run 8×5):** new F31 ("Basketball Glove"); F28 now also answers in Russian (F1 symptom); F27 0/5 with 2 distinct answers; F23 1/5; patterns 6–7 extended (run-1-differs, false passes). Volleyball candidate renamed to F32.
+- **2026-11-30:** F27: wrong answer is nondeterministic (Cricket Ball vs Cricket Bat in 2 runs), evidence from the first stability run. F20: 120 s timeout on a cold start, warm-up added to `scripts/run_stability.py`. Pattern 6 (nondeterminism) and a token-cost observation added.
 - **2026-11-28:** moved to the repository as `docs/bugs.md`.
 - **2026-11-27:** baseline run via `scripts/run_llm_tests.py` (`reports/2026-11-27_1619_qwen2.5-7b_v1`): 23/31, the same 8 failures, answers almost word for word the same as the first run.
 - **2026-11-27:** created from week-1 and week-2 notes. Added F27–F30 from the first full golden run; F23, F24, F26 confirmed as reproduced; F25 closed as not a bug; F30 second wording added.
