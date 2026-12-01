@@ -5,6 +5,42 @@ Newest entries go on top.
 
 ---
 
+## 2026-12-01 - Unknown products check
+
+### Done
+
+- Check that every product named in an answer exists in the catalog.
+- `tests/golden.py`: `find_unknown_products()` finds product names in numbered list lines and reports the ones that are not in `catalog.json`. `check_answer()` now runs it for every case, and `CheckResult` has a third field, `unknown_products`. Catalog titles are read once (`@functools.cache`).
+- `tests/test_find_unknown_products.py`: 9 unit tests for the new check (fake catalog, no LLM), including a regression test with the real F23 answer.
+- `tests/test_check_answer.py`: new test, an invented product in a list makes `check_answer()` fail.
+- `tests/test_bot_golden.py` shows `unknown products` in the failure message; `scripts/run_stability.py` saves `unknown_products` in every JSONL record.
+- Fast tests: 272.
+
+### Results (qwen2.5:7b, prompt v1)
+
+- Full LLM run with the new check: **23/31**, `reports/2026-12-01_1307_qwen2.5-7b_v1.txt` (new baseline, ~9 min).
+- 8 failures = the 7 known bugs + 1 new (F33). No false alarms on the other 23 cases.
+- hallucination-007 now fails on two checks: forbidden `Backboard` and unknown products `Basketball Backboard`, `Basketball Hoop`.
+
+### Findings
+
+- **F33:** invented "Golf Bag" in a Ukrainian answer about a golf store in Paris (not_in_catalog-020). The case passed in every earlier run, because `must_not_contain` only guarded against invented store addresses. Found only by the general check.
+- What the check cannot see: a real product in the wrong role (F24: helmet and bat as "gloves"), products named in prose, translated names ("Футбол"). These need the LLM judge (task 11).
+- One unit test (sub-bullet) passed by accident: the regex used the next line. Found by breaking the regex on purpose (mutation), then fixed the test data.
+
+### Decisions
+
+- **Don't patch cases for one hallucination.** One general rule instead: every listed product must exist in the catalog.
+- **Run the check on all cases**, not only on "hallucination" ones. It costs no LLM call, and it protects stable cases against future prompt or model changes.
+- **Only numbered list lines are parsed.** Sub-bullets like `- Price: $9.99` are ignored to avoid false alarms; products in prose are a known limitation (documented in the docstring and in a unit test).
+
+### Next
+
+- [ ] Latency and token report from the stability JSONL.
+- [ ] Multilingual cases + answer language check.
+- [ ] LLM-as-judge for `expected_behavior`.
+
+
 ## 2026-11-30 - Stability runs
 
 ### Done
@@ -37,8 +73,8 @@ Newest entries go on top.
 ### Next
 
 - [ ] Check that every product named in an answer exists in the catalog (task 8b).
-- [ ] Latency and token report from the stability JSONL (task 9).
-- [ ] Multilingual cases + answer language check (task 10).
+- [ ] Latency and token report from the stability JSONL.
+- [ ] Multilingual cases + answer language check.
 
 
 ## 2026-11-29 - Bug register in the repo
