@@ -29,6 +29,11 @@ def load_catalog_by_id() -> dict[int, dict]:
     return {product["id"]: product for product in products}
 
 
+def load_catalog_titles() -> list[str]:
+    """All product titles from catalog.json."""
+    return [product["title"] for product in load_catalog_by_id().values()]
+
+
 def case_id(case: dict) -> str:
     """Readable test name in pytest output, e.g. test_x[price-001]."""
     return case.get("id", "<missing id>")
@@ -71,3 +76,23 @@ def check_answer(case: dict, answer: str) -> CheckResult:
         value for value in case.get("must_not_contain") or [] if normalize(value) in normalized
     ]
     return CheckResult(missing=missing, forbidden=forbidden)
+
+
+# A numbered list line: "1. Name - ...", "2) **Name**: ...". Captures the name.
+LIST_ITEM = re.compile(r"^\s*\d+[.)]\s*\**(.+?)\**\s*(?:[-–—]|:)\s", re.MULTILINE)
+
+
+def find_unknown_products(answer: str, catalog_titles: list[str]) -> list[str]:
+    """Product names from numbered list lines in the answer that are not in the catalog.
+
+    A name is known if it is part of a catalog title (case-insensitive), so a shortened
+    name like "Rolex Submariner" passes. Limitations: products mentioned in prose are not
+    checked; translated names are reported as unknown; very short names ("Ball") pass.
+    """
+    titles = [title.lower() for title in catalog_titles]
+    unknown = []
+    for name in LIST_ITEM.findall(answer):
+        name = name.strip()
+        if not any(name.lower() in title for title in titles):
+            unknown.append(name)
+    return unknown
