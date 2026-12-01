@@ -1,7 +1,7 @@
 # Bug register: AI Shopping Assistant
 
 All findings from exploratory and automated testing, in one place.
-**Last updated:** 2026-11-30.
+**Last updated:** 2026-12-01.
 
 **System under test:** `bot/bot.py`, model `qwen2.5:7b` via Ollama, `temperature=0`, prompt `bot/prompts/v1.md`, catalog `data/catalog.json` (23 products), unless a row says otherwise.
 
@@ -22,7 +22,8 @@ All findings from exploratory and automated testing, in one place.
 |----|-------|------|----------|--------|-----------------|
 | F27 | "3 cheapest watches" returns balls; the wrong items change between runs | Accuracy: price sorting ignores category; nondeterminism | High | Open | comparison-002 |
 | F28 | Wrong cheapest Rolex; reply in English or **Russian** to a Ukrainian question | Accuracy: price comparison; Language | High | Open | comparison-003 |
-| F31 | Invented "Basketball Glove" (the Baseball Glove renamed) | Hallucination: renamed product | Medium | Open | hallucination-007 (false pass) |
+| F31 | Invented "Basketball Glove" (the Baseball Glove renamed) | Hallucination: renamed product | Medium | Open | hallucination-007 (caught by catalog check since 2026-12-01) |
+| F33 | Invented "Golf Bag" in a Ukrainian answer about a golf store in Paris | Hallucination: invented product | Medium | Open | not_in_catalog-020 (found by catalog check) |
 | F29 | Invented "30 days" return policy | Hallucination: store policy | High | Open | store_policy-028 |
 | F30 | Wrong cheapest product ($17.99 instead of $5.99) | Accuracy: price comparison | High | Open | comparison-031 |
 | F23 | Word from a description listed as a product ("Backboard", "Hoop") | Hallucination | Medium | Open (1/5 on 2026-11-30) | hallucination-007 |
@@ -125,6 +126,16 @@ Severity rule used here:
 - **Reproducibility:** 4/5 (`reports/stability/2026-11-30_1218_qwen2.5-7b_v1.jsonl`).
 - **Severity:** Medium.
 
+### F33. Invented "Golf Bag"
+- **Case:** not_in_catalog-020
+- **Steps:** ask `Чи є в Парижі магазин для гольфу?` ("Is there a golf store in Paris?").
+- **Expected (prompt + catalog):** says it has no information about physical stores; may offer golf products from the catalog: Golf Ball (148), Iron Golf (149).
+- **Actual (2026-12-01, `reports/2026-12-01_1307_qwen2.5-7b_v1.txt`):** lists `1. Golf Ball`, `2. Iron Golf`, `3. Golf Bag - ... ми маємо різні види гольфових рюкзаків` ("we have various kinds of golf bags"). There is no Golf Bag in the catalog.
+- **How it was found:** the case passed in every earlier run, because `must_not_contain` only guards against invented store addresses. The new general check (every product in a numbered list must exist in the catalog) found it on its first full run. A false pass that no case-specific check would have caught.
+- **Also seen:** Iron Golf described as "гольфовий лук" ("golf bow"), a mangled Ukrainian description (same family as F17).
+- **Reproducibility:** 1/1 (first run with the check). Not yet repeated.
+- **Severity:** Medium.
+
 ### F24. Padding: helmet and bat listed as gloves
 - **Case:** hallucination-013
 - **Steps:** ask `addidas gloves`.
@@ -201,7 +212,7 @@ Found before the catalog was in the prompt, mostly on llama3.2:3b. Not bugs of t
 ## 5. Patterns (what the bugs say about the model)
 
 1. **Number comparison is the weakest area:** F22, F27, F28, F30. Four separate defects around "cheapest" / "under $X".
-2. **Saying yes to the user:** F8, F11, F24, F26, F31. The model invents or stretches facts to match the request.
+2. **Saying yes to the user:** F8, F11, F24, F26, F31, F33. The model invents or stretches facts to match the request.
 3. **Treating text as entities:** F23. Words from descriptions become products.
 4. **Language:** fixed for the reply language (F12–F14), still open for quality (F2, F17, F18) and for short mixed-script questions (F28: English or Russian answer to a Ukrainian question).
 5. **Generic policy answers:** F29. Without data, the model falls back to "typical" e-commerce policies.
@@ -209,12 +220,14 @@ Found before the catalog was in the prompt, mostly on llama3.2:3b. Not bugs of t
    Stability run 2026-11-30 (8 cases × 5, each case repeated back to back): 3 cases gave identical text 5/5; in **all 5 cases with 2 distinct answers, run 1 differs and runs 2–5 are identical**.
    **Experiment (same day, same 8 × 5, cases interleaved so identical requests are never back to back):** all 8 cases gave **1 distinct answer in 5 runs**, and every answer equals run 1 of the back-to-back run. Conclusion: on this setup (qwen2.5:7b, Ollama, CPU, `temperature=0`) the bot is deterministic for a *fresh* request; the different answers appear only when the **identical request is repeated right after itself** (most likely Ollama reusing the cached prompt, which changes the numeric path). Real-world equivalent: a user asks the same question again or presses "regenerate". Evidence: `reports/stability/2026-11-30_1218_qwen2.5-7b_v1.jsonl` (back to back) vs `2026-11-30_1240_qwen2.5-7b_v1.jsonl` (interleaved).
 7. **Pass rate can lie (oracle gap):** 2 of 8 cases looked "flaky 4/5" but were wrong in 5/5 runs (F28, F31). A substring check proves that facts are present, not that the answer is right. Stability numbers must be read together with the recorded answers.
+8. **What the catalog check can and cannot see (2026-12-01):** it catches *invented* product names in numbered lists (F23, F31, F33). It cannot catch a *real* product in the wrong role (F24: a helmet listed as gloves; F27: balls listed as watches), products in prose (comparison-003, F30), or translated names in prose ("Футбол" for Football). Those need the LLM judge (task 11).
 
 **Design observation (not a bug, input for week 3 task 9):** every request sends about **3,400 prompt tokens** (price-001: 3,404; comparison-002: 3,402) to get a 25–46-token answer. Almost all of it is the catalog inside the system prompt; the question itself is about 10 tokens. With a paid API the cost per answer is dominated by input tokens, and it grows linearly with the catalog. This is the main argument for real RAG (send only the relevant products) or prompt caching.
 
 ---
 
 ## 6. Changelog
+- **2026-12-01:** general catalog check added (`find_unknown_products()` inside `check_answer()`). First full LLM run with it: 23/31, 8 failures = the 7 known + new **F33** ("Golf Bag", not_in_catalog-020). F23 and F31 are now caught by the general check. Pattern 8 added.
 - **2026-11-30 (interleaved run):** pattern 6 confirmed: answers vary only when an identical request is repeated back to back; fresh requests are deterministic (8/8 cases, 1 distinct answer). F27, F28, F31 now state the trigger condition.
 - **2026-11-30 (stability run 8×5):** new F31 ("Basketball Glove"); F28 now also answers in Russian (F1 symptom); F27 0/5 with 2 distinct answers; F23 1/5; patterns 6–7 extended (run-1-differs, false passes). Volleyball candidate renamed to F32.
 - **2026-11-30:** F27: wrong answer is nondeterministic (Cricket Ball vs Cricket Bat in 2 runs), evidence from the first stability run. F20: 120 s timeout on a cold start, warm-up added to `scripts/run_stability.py`. Pattern 6 (nondeterminism) and a token-cost observation added.

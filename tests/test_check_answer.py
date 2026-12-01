@@ -66,3 +66,14 @@ def test_case_without_must_contain_passes():
 
     assert result.passed
     assert result.missing == []
+
+
+def test_invented_product_in_list_fails():
+    answer = "1. Rolex Cellini Moonphase - $12999.99\n2. Rolex Moonwatch - $5000"
+
+    result = check_answer(CASE, answer)
+
+    assert not result.passed
+    assert result.missing == []
+    assert result.forbidden == []
+    assert result.unknown_products == ["Rolex Moonwatch"]

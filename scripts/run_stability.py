@@ -80,6 +80,7 @@ def run_once(case: dict, run: int, settings: Settings) -> dict:
         status="pass" if result.passed else "fail",
         missing=result.missing,
         forbidden=result.forbidden,
+        unknown_products=result.unknown_products,
         latency_s=round(response.latency_s, 2),
         prompt_tokens=response.prompt_tokens,
         completion_tokens=response.completion_tokens,

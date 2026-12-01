@@ -27,5 +27,6 @@ def test_bot_answer_matches_golden_case(case, bot_settings):
         f"question ({case['language']}): {case['question']}\n"
         f"missing: {result.missing}\n"
         f"forbidden: {result.forbidden}\n"
+        f"unknown products: {result.unknown_products}\n"
         f"--- bot answer ---\n{answer}"
     )
