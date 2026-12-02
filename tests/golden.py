@@ -12,6 +12,8 @@ from pathlib import Path
 
 import yaml
 
+from tests.language import detect_language
+
 ROOT = Path(__file__).resolve().parent.parent
 CASES_PATH = ROOT / "data" / "golden" / "cases.yaml"
 CATALOG_PATH = ROOT / "data" / "catalog.json"
@@ -58,11 +60,17 @@ class CheckResult:
     missing: list[str]
     forbidden: list[str]
     unknown_products: list[str]
+    wrong_language: str | None
 
     @property
     def passed(self) -> bool:
         """True when nothing is missing, forbidden or invented."""
-        return not self.missing and not self.forbidden and not self.unknown_products
+        return (
+            not self.missing
+            and not self.forbidden
+            and not self.unknown_products
+            and self.wrong_language is None
+        )
 
 
 def check_answer(case: dict, answer: str) -> CheckResult:
@@ -82,7 +90,22 @@ def check_answer(case: dict, answer: str) -> CheckResult:
         missing=missing,
         forbidden=forbidden,
         unknown_products=find_unknown_products(answer, load_catalog_titles()),
+        wrong_language=find_wrong_language(case.get("language"), answer),
     )
+
+
+def find_wrong_language(expected: str | None, answer: str) -> str | None:
+    """The detected language if it is not the expected one, else None.
+
+    None also when there is nothing to check: the case has no language
+    (language: null) or the answer has no recognisable words.
+    """
+    if expected is None:
+        return None
+    detected = detect_language(answer)
+    if detected is None or detected == expected:
+        return None
+    return detected
 
 
 # A numbered list line: "1. Name - ...", "2) **Name**: ...". Captures the name.
