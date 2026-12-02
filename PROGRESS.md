@@ -5,6 +5,26 @@ Newest entries go on top.
 
 ---
 
+## 2026-12-02 - Performance report
+
+### Done
+
+- Latency and token report from the stability JSONL (no bot calls): `scripts/perf_report.py`.
+- Unit tests on fake records: `tests/test_perf_report.py` (6 tests, 278 fast tests in total).
+- Baseline report for prompt v1: `reports/stability/2026-11-30_1240_qwen2.5-7b_v1.md`
+  (latency median 11.1 s, p95 19.0 s, max 22.6 s; ~3,400 prompt tokens per request).
+- Finding: latency follows output length, not question difficulty:
+  latency ≈ 2.4 s + 0.17 s × completion tokens (r = 0.97).
+- `docs/bugs.md`: new F34 (verbose refusal, performance), pattern 9, measured token split
+  (catalog ~70% of the prompt), note on F-IDs.
+
+### Next
+
+- [ ] PR for task 9, merge after green CI.
+- [ ] Multilingual cases + answer language check.
+- [ ] LLM-as-judge for `expected_behavior`.
+- [ ] Regression demo with a broken prompt + replay tests in CI (task 12).
+
 ## 2026-12-01 - Unknown products check
 
 ### Done
