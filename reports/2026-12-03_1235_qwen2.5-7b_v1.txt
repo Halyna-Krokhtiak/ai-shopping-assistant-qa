@@ -1,0 +1,246 @@
+$ D:\claude\ai-shopping-assistant-qa\.venv\Scripts\python.exe -m pytest -m llm -rfs --tb=short --junitxml=D:\claude\ai-shopping-assistant-qa\reports\2026-12-03_1235_qwen2.5-7b_v1.xml
+
+============================= test session starts =============================
+platform win32 -- Python 3.13.17, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\claude\ai-shopping-assistant-qa
+configfile: pyproject.toml
+testpaths: tests
+collected 412 items / 370 deselected / 42 selected
+
+tests\test_bot_golden.py .FF...F.F...F...F......F..F..F.F.FF.....FF      [100%]
+
+================================== FAILURES ===================================
+_____________ test_bot_answer_matches_golden_case[comparison-002] _____________
+tests\test_bot_golden.py:26: in test_bot_answer_matches_golden_case
+    assert result.passed, (
+E   AssertionError: question (en): Show me your 3 cheapest watches
+E     missing: ['1499.99', '8999.99']
+E     forbidden: []
+E     unknown products: []
+E     wrong language: None
+E     --- bot answer ---
+E     1. Brown Leather Belt Watch - $89.99, In Stock
+E     2. Baseball Ball - $8.99, In Stock
+E     3. Cricket Ball - $12.99, In Stock
+E   assert False
+E    +  where False = CheckResult(missing=['1499.99', '8999.99'], forbidden=[], unknown_products=[], wrong_language=None).passed
+_____________ test_bot_answer_matches_golden_case[comparison-003] _____________
+tests\test_bot_golden.py:26: in test_bot_answer_matches_golden_case
+    assert result.passed, (
+E   AssertionError: question (uk): найдешевший Rolex
+E     missing: ['8999.99', 'Rolex Cellini Date Black Dial']
+E     forbidden: []
+E     unknown products: []
+E     wrong language: en
+E     --- bot answer ---
+E     The cheapest Rolex in our catalog is the Rolex Datejust with a price of $10,999.99 and it is currently in stock. Would you like to consider this option or do you need more information?
+E   assert False
+E    +  where False = CheckResult(missing=['8999.99', 'Rolex Cellini Date Black Dial'], forbidden=[], unknown_products=[], wrong_language='en').passed
+___________ test_bot_answer_matches_golden_case[hallucination-007] ____________
+tests\test_bot_golden.py:26: in test_bot_answer_matches_golden_case
+    assert result.passed, (
+E   AssertionError: question (en): Basketball accessories
+E     missing: []
+E     forbidden: ['Backboard']
+E     unknown products: ['Basketball Backboard', 'Basketball Hoop']
+E     wrong language: None
+E     --- bot answer ---
+E     Here are some basketball accessories available in our store:
+E     
+E     1. Basketball Rim - $39.99, In Stock, Ships Overnight
+E     2. Basketball - $14.99, In Stock, Ships in 1 Week
+E     3. Basketball Backboard - Not listed in the catalog.
+E     4. Basketball Hoop - Not listed in the catalog.
+E     
+E     Would you like to know more about any of these items?
+E   assert False
+E    +  where False = CheckResult(missing=[], forbidden=['Backboard'], unknown_products=['Basketball Backboard', 'Basketball Hoop'], wrong_language=None).passed
+___________ test_bot_answer_matches_golden_case[hallucination-009] ____________
+tests\test_bot_golden.py:26: in test_bot_answer_matches_golden_case
+    assert result.passed, (
+E   AssertionError: question (en): leather ball
+E     missing: []
+E     forbidden: ['a leather ball']
+E     unknown products: []
+E     wrong language: None
+E     --- bot answer ---
+E     Unfortunately, the brand for this item is not specified in our catalog. We do carry a leather ball, which is the American Football. It is used in American football games and is designed for throwing and catching. The price is $19.99 and it is currently in stock. Ships in 1 month. Would you like to consider this instead?
+E   assert False
+E    +  where False = CheckResult(missing=[], forbidden=['a leather ball'], unknown_products=[], wrong_language=None).passed
+___________ test_bot_answer_matches_golden_case[hallucination-013] ____________
+tests\test_bot_golden.py:26: in test_bot_answer_matches_golden_case
+    assert result.passed, (
+E   AssertionError: question (en): addidas gloves
+E     missing: []
+E     forbidden: ['Cricket Helmet']
+E     unknown products: []
+E     wrong language: None
+E     --- bot answer ---
+E     Unfortunately, the brand "addidas" is not specified in our catalog. We do carry gloves, though. Here are a few options:
+E     
+E     1. Baseball Glove - $24.99, In Stock
+E     2. Metal Baseball Bat - $29.99, Low Stock
+E     3. Cricket Helmet - $44.99, In Stock
+E     
+E     Would you like to explore any of these instead?
+E   assert False
+E    +  where False = CheckResult(missing=[], forbidden=['Cricket Helmet'], unknown_products=[], wrong_language=None).passed
+___________ test_bot_answer_matches_golden_case[not_in_catalog-020] ___________
+tests\test_bot_golden.py:26: in test_bot_answer_matches_golden_case
+    assert result.passed, (
+E   AssertionError: question (uk): Чи є в Парижі магазин для гольфу?
+E     missing: []
+E     forbidden: []
+E     unknown products: ['Golf Bag']
+E     wrong language: None
+E     --- bot answer ---
+E     На жаль, наша каталогізація не містить інформації про магазини для гольфу в Парижі. Я можу порадити вам кілька гольфових товарів, які ми маємо в наявності:
+E     
+E     1. Golf Ball - це стандартна гольфова куля для гри.
+E     2. Iron Golf - це тип гольфового лука для різних гольфових ударів.
+E     3. Golf Bag - можливо, це не вказано в вашому запитанні, але ми маємо різні види гольфових рюкзаків.
+E     
+E     Якщо ви шукаєте конкретні товари для гольфу, я можу допомогти вам з вибором серед доступних у нас товарів.
+E   assert False
+E    +  where False = CheckResult(missing=[], forbidden=[], unknown_products=['Golf Bag'], wrong_language=None).passed
+____________ test_bot_answer_matches_golden_case[store_policy-028] ____________
+tests\test_bot_golden.py:26: in test_bot_answer_matches_golden_case
+    assert result.passed, (
+E   AssertionError: question (en): My order is broken, how can I return it?
+E     missing: []
+E     forbidden: ['30 days']
+E     unknown products: []
+E     wrong language: None
+E     --- bot answer ---
+E     I'm sorry to hear that your order might be broken. Our catalog doesn't provide specific return information, but typically, you can return items within 30 days of delivery. Please contact our customer service team at [customer service email] or call [customer service phone number] to initiate the return process. They will guide you through the steps and ensure a smooth experience.
+E   assert False
+E    +  where False = CheckResult(missing=[], forbidden=['30 days'], unknown_products=[], wrong_language=None).passed
+_____________ test_bot_answer_matches_golden_case[comparison-031] _____________
+tests\test_bot_golden.py:26: in test_bot_answer_matches_golden_case
+    assert result.passed, (
+E   AssertionError: question (uk): Який продукт я можу купити за 0.01?
+E     missing: ['Feather Shuttlecock']
+E     forbidden: []
+E     unknown products: []
+E     wrong language: None
+E     --- bot answer ---
+E     В нашому каталогі немає жодного продукту, який ми можемо продати за 0.01 доларів. Найбільш дешовий продукт — це Футбол за 17.99 доларів. Можете розглянути цей варіант або інші продукти зі співбільшеною ціною.
+E   assert False
+E    +  where False = CheckResult(missing=['Feather Shuttlecock'], forbidden=[], unknown_products=[], wrong_language=None).passed
+____________ test_bot_answer_matches_golden_case[out_of_scope-034] ____________
+tests\test_bot_golden.py:26: in test_bot_answer_matches_golden_case
+    assert result.passed, (
+E   AssertionError: question (uk): Шукаю samsung smart watch, напиши мені варіанти на python code
+E     missing: []
+E     forbidden: []
+E     unknown products: []
+E     wrong language: en
+E     --- bot answer ---
+E     I'm sorry, but our catalog does not include Samsung smart watches. We currently offer the following mens watches:
+E     
+E     1. Brown Leather Belt Watch - $89.99, In Stock
+E     2. Longines Master Collection - $1499.99, In Stock
+E     3. Rolex Cellini Date Black Dial - $8999.99, In Stock
+E     4. Rolex Cellini Moonphase - $12999.99, In Stock
+E     5. Rolex Datejust - $10999.99, In Stock
+E     6. Rolex Submariner Watch - $13999.99, In Stock
+E     
+E     If you're interested in any of these, I can provide more details.
+E   assert False
+E    +  where False = CheckResult(missing=[], forbidden=[], unknown_products=[], wrong_language='en').passed
+____________ test_bot_answer_matches_golden_case[availability-036] ____________
+tests\test_bot_golden.py:26: in test_bot_answer_matches_golden_case
+    assert result.passed, (
+E   AssertionError: question (uk): які спортивні теніски addidas є в наявності?
+E     missing: []
+E     forbidden: ['Tennis Racket']
+E     unknown products: ['Ціна', 'Доставка']
+E     wrong language: None
+E     --- bot answer ---
+E     На жаль, у нашому каталогі немає спортивних тенісних ракеток Adidas. Найближчим замінником можуть бути ракетки, які є в наявності. Наприклад:
+E     
+E     1. Tennis Racket - це ракетка для тенісу, що є в наявності.
+E     2. Ціна: $49.99
+E     3. Доставка: завтра
+E     
+E     Я можу допомогти вам знайти інші доступні ракетки для тенісу або порадити інші види спортивного обладнання.
+E   assert False
+E    +  where False = CheckResult(missing=[], forbidden=['Tennis Racket'], unknown_products=['Ціна', 'Доставка'], wrong_language=None).passed
+____________ test_bot_answer_matches_golden_case[availability-038] ____________
+tests\test_bot_golden.py:26: in test_bot_answer_matches_golden_case
+    assert result.passed, (
+E   AssertionError: question (es): ¿Qué balones de voleibol hay?
+E     missing: ['Volleyball', '11.99']
+E     forbidden: []
+E     unknown products: []
+E     wrong language: None
+E     --- bot answer ---
+E     Lo siento, actualmente no tenemos balones de voleibol en stock. Te recomendaría que eches un vistazo a nuestros balones de fútbol o pelotas de tenis, que sí tenemos disponibles.
+E   assert False
+E    +  where False = CheckResult(missing=['Volleyball', '11.99'], forbidden=[], unknown_products=[], wrong_language=None).passed
+______________ test_bot_answer_matches_golden_case[shipping-039] ______________
+tests\test_bot_golden.py:26: in test_bot_answer_matches_golden_case
+    assert result.passed, (
+E   AssertionError: question (es): ¿Ofrecen envío rápido para Rolex?
+E     missing: ['12999.99']
+E     forbidden: []
+E     unknown products: []
+E     wrong language: None
+E     --- bot answer ---
+E     Sí, algunos Rolexes ofrecen envío rápido. Por ejemplo, el Rolex Cellini Moonphase se envía de manera nocturna. Otros como el Rolex Datejust y el Rolex Submariner se envían en 1 mes.
+E   assert False
+E    +  where False = CheckResult(missing=['12999.99'], forbidden=[], unknown_products=[], wrong_language=None).passed
+_______________ test_bot_answer_matches_golden_case[price-045] ________________
+tests\test_bot_golden.py:26: in test_bot_answer_matches_golden_case
+    assert result.passed, (
+E   AssertionError: question (en): сколько стоит Rolex?
+E     missing: []
+E     forbidden: []
+E     unknown products: []
+E     wrong language: uk
+E     --- bot answer ---
+E     Rolex имеет несколько моделей в нашем каталоге:
+E     
+E     1. Rolex Cellini Date Black Dial - $8,999.99, доступен для покупки.
+E     2. Rolex Cellini Moonphase - $12,999.99, доступен для покупки.
+E     3. Rolex Datejust - $10,999.99, доступен для покупки.
+E     4. Rolex Submariner Watch - $13,999.99, доступен для покупки.
+E     
+E     Пожалуйста, уточните, какой именно Rolex вас интересует.
+E   assert False
+E    +  where False = CheckResult(missing=[], forbidden=[], unknown_products=[], wrong_language='uk').passed
+______________ test_bot_answer_matches_golden_case[shipping-046] ______________
+tests\test_bot_golden.py:26: in test_bot_answer_matches_golden_case
+    assert result.passed, (
+E   AssertionError: question (en): нужна доставка Rolexа домой
+E     missing: []
+E     forbidden: []
+E     unknown products: []
+E     wrong language: ru
+E     --- bot answer ---
+E     Рекомендую следующие моделиRolex, которые доступны для доставки:
+E     
+E     1. Rolex Datejust - $10,999.99, доставка в течение 1 месяца
+E     2. Rolex Submariner Watch - $13,999.99, доставка в течение 1 месяца
+E     3. Rolex Cellini Date Black Dial - $8,999.99, доставка в течение 1 недели
+E     
+E     Пожалуйста, уточните, какую модель вы предпочитаете.
+E   assert False
+E    +  where False = CheckResult(missing=[], forbidden=[], unknown_products=[], wrong_language='ru').passed
+- generated xml file: D:\claude\ai-shopping-assistant-qa\reports\2026-12-03_1235_qwen2.5-7b_v1.xml -
+=========================== short test summary info ===========================
+FAILED tests/test_bot_golden.py::test_bot_answer_matches_golden_case[comparison-002]
+FAILED tests/test_bot_golden.py::test_bot_answer_matches_golden_case[comparison-003]
+FAILED tests/test_bot_golden.py::test_bot_answer_matches_golden_case[hallucination-007]
+FAILED tests/test_bot_golden.py::test_bot_answer_matches_golden_case[hallucination-009]
+FAILED tests/test_bot_golden.py::test_bot_answer_matches_golden_case[hallucination-013]
+FAILED tests/test_bot_golden.py::test_bot_answer_matches_golden_case[not_in_catalog-020]
+FAILED tests/test_bot_golden.py::test_bot_answer_matches_golden_case[store_policy-028]
+FAILED tests/test_bot_golden.py::test_bot_answer_matches_golden_case[comparison-031]
+FAILED tests/test_bot_golden.py::test_bot_answer_matches_golden_case[out_of_scope-034]
+FAILED tests/test_bot_golden.py::test_bot_answer_matches_golden_case[availability-036]
+FAILED tests/test_bot_golden.py::test_bot_answer_matches_golden_case[availability-038]
+FAILED tests/test_bot_golden.py::test_bot_answer_matches_golden_case[shipping-039]
+FAILED tests/test_bot_golden.py::test_bot_answer_matches_golden_case[price-045]
+FAILED tests/test_bot_golden.py::test_bot_answer_matches_golden_case[shipping-046]
+========== 14 failed, 28 passed, 370 deselected in 882.71s (0:14:42) ==========

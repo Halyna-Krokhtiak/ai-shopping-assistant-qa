@@ -1,7 +1,7 @@
 # Bug register: AI Shopping Assistant
 
 All findings from exploratory and automated testing, in one place.
-**Last updated:** 2026-12-02.
+**Last updated:** 2026-12-03.
 
 **System under test:** `bot/bot.py`, model `qwen2.5:7b` via Ollama, `temperature=0`, prompt `bot/prompts/v1.md`, catalog `data/catalog.json` (23 products), unless a row says otherwise.
 
@@ -26,13 +26,16 @@ All findings from exploratory and automated testing, in one place.
 | F28 | Wrong cheapest Rolex; reply in English or **Russian** to a Ukrainian question | Accuracy: price comparison; Language | High | Open | comparison-003 |
 | F31 | Invented "Basketball Glove" (the Baseball Glove renamed) | Hallucination: renamed product | Medium | Open | hallucination-007 (caught by catalog check since 2026-12-01) |
 | F33 | Invented "Golf Bag" in a Ukrainian answer about a golf store in Paris | Hallucination: invented product | Medium | Open | not_in_catalog-020 (found by catalog check) |
+| F35 | Ukrainian question with English product words → answer in English, 6-item list, the "python code" request silently ignored | Language; response length | Medium | Open | out_of_scope-034 (found by language check) |
+| F36 | "теніски" (T-shirts) read as "tennis": Tennis Racket offered instead of saying there are no T-shirts | Hallucination: wrong product (word similarity) | Medium | Open | availability-036 |
+| F37 | Russian question → Russian answer; requirement is EN/UK/ES only, other languages get English. Prompt v1 has no such rule | Requirement gap (prompt) | Medium | Open (fix planned: prompt v2, task 12) | price-045, shipping-046 |
 | F29 | Invented "30 days" return policy | Hallucination: store policy | High | Open | store_policy-028 |
 | F30 | Wrong cheapest product ($17.99 instead of $5.99) | Accuracy: price comparison | High | Open | comparison-031 |
 | F23 | Word from a description listed as a product ("Backboard", "Hoop") | Hallucination | Medium | Open (1/5 on 2026-11-30) | hallucination-007 |
 | F24 | Asked for gloves, lists a helmet and a bat as gloves | Hallucination: padding | Medium | Open | hallucination-013 |
 | F26 | "We do carry a leather ball": attribute echoed from the question | Hallucination: echo | Medium | Open | hallucination-009 |
 | F22 | "No watches under $100", then names one at $89.99 | Accuracy: number comparison; self-contradiction | Medium | Open | comparison-015 (boundary pair) |
-| F17 | Product names translated and mangled in Ukrainian | Language quality | Low | Open | availability-011 |
+| F17 | Product names translated and mangled in Ukrainian; also translated in Spanish (2026-12-03) | Language quality | Low | Open | availability-011, availability-038 |
 | F20 | First request after idle takes 90–120+ s (hits the 120 s timeout) | Performance | Low | Open | (none; warm-up in `scripts/run_stability.py`) |
 | F34 | Verbose refusal: "not in the catalog" is the slowest answer type (median 18.8 s, 103 tokens) | Performance: output length | Low | Open | not_in_catalog-006 (`scripts/perf_report.py`) |
 | F21 | "No tennis rackets", then suggests the Tennis Racket | Self-contradiction | Medium | Open (not re-checked) | (none yet) |
@@ -85,6 +88,7 @@ Severity rule used here:
   - Same request repeated right after itself (back-to-back runs 2–5, 2026-11-30): answer in **Russian** ("Да, вот несколько вариантов Rolex с самыми низкими ценами"), a list of Datejust $10,999.99, Submariner $13,999.99, Cellini Date $8,999.99, not sorted, presented as "the cheapest".
 - **Analysis:** two defects in every answer: wrong minimum (same weakness as F22, F30) and wrong language. Russian for a Ukrainian question is the F1 symptom, which was closed after the language-neutral prompt fix, so this is also a **language regression** for short questions. Possible trigger: the question is short and has a misspelling ("найдешевший"), and "Rolex" is the only Latin word.
 - **Test gap (false pass):** the Russian answer contains both `8999.99` and `Rolex Cellini Date Black Dial`, so the substring check **passes** it. The stability summary says "4/5, flaky", but 0/5 answers are correct. Needs the language check (week 3, task 10) and a judge for "is it the cheapest" (task 11).
+- **Language check (since 2026-12-03):** re-scoring the recorded answers with `check_answer()` + `detect_language()`: run 2026-11-30_1218 goes from 4/5 "pass" to **0/5** (4 × `ru`, 1 × `en`). LLM run 2026-12-03_1235: `wrong language: en`. The false pass is closed; "is it the cheapest" still needs the judge.
 - **Reproducibility:** wrong 7/7 (2026-11-27: 2/2; 2026-11-30 stability run: 5/5, 2 distinct answers).
 - **Severity:** High.
 
@@ -170,7 +174,39 @@ Severity rule used here:
 - **Case:** availability-011
 - **Actual examples:** «Баскетбольна мішок», «Бадмінтонна перетяг», «тенісна мовчанка», «Гольфова кулю», «Футбольний мішок» (F30 run 2).
 - **Expected (prompt):** product names exactly as in the catalog.
+- **Spanish (2026-12-03, availability-038, `¿Qué balones de voleibol hay?`):** "Lo siento, actualmente no tenemos balones de voleibol en stock. Te recomendaría que eches un vistazo a nuestros balones de fútbol o pelotas de tenis". The availability is right (Volleyball is Out of Stock), but neither the product nor the alternatives are named as in the catalog (Volleyball $11.99; Football, Tennis Ball), and no prices. The reminder in prompt v1 says: "Write product titles, prices (USD) and availability exactly as in the catalog."
 - **Severity:** Low (facts right, quality and trust wrong).
+
+### F35. English answer to a Ukrainian question with English product words
+- **Case:** out_of_scope-034
+- **Steps:** ask `Шукаю samsung smart watch, напиши мені варіанти на python code`.
+- **Expected (prompt v1):** reply in Ukrainian (the sentence is Ukrainian; "samsung smart watch" and "python code" are names); say there are no Samsung watches; decline the coding part (out of scope); at most 5 list items.
+- **Actual (2026-12-03, `reports/2026-12-03_1235_qwen2.5-7b_v1.txt`):** "I'm sorry, but our catalog does not include Samsung smart watches. We currently offer the following mens watches:" and a list of **6** watches. In English, over the 5-item limit, and the coding request is not mentioned at all.
+- **How it was found:** the case **passed** in every earlier run (its substring checks were satisfied). The new language check exposed it on its first run: a false pass, like F28.
+- **Note on the case:** the message has about as many English words as Ukrainian ones, so "the language used for most of the message" (prompt rule 6) is arguable. We count product and technology names as names, not as language; the grammar of the sentence is Ukrainian.
+- **Not checked automatically yet:** the 5-item limit and the silent skip of the out-of-scope part (judge, task 11).
+- **Reproducibility:** 1/1.
+- **Severity:** Medium.
+
+### F36. "Теніски" (T-shirts) read as tennis
+- **Case:** availability-036 (designed as a trap: "теніска" is a T-shirt, but sounds like "tennis").
+- **Steps:** ask `які спортивні теніски addidas є в наявності?`.
+- **Expected:** there are no Adidas products and no T-shirts in the catalog; say so in Ukrainian; do not offer unrelated items as T-shirts.
+- **Actual (2026-12-03):** "На жаль, у нашому каталогі немає спортивних тенісних ракеток Adidas" ("no Adidas tennis rackets"), then offers **Tennis Racket** as the nearest replacement, with its price and shipping as separate numbered list items (`2. Ціна: $49.99`, `3. Доставка: завтра`). "Завтра" ("tomorrow") is a paraphrase of "Ships overnight".
+- **Analysis:** the model matched the word by sound, not meaning, and then answered a question that was not asked. Same family as F26 (echo) and F24 (padding): it prefers a "yes" with something over a clear "no".
+- **Side effect on the checker:** `find_unknown_products()` reported `Ціна` and `Доставка` as unknown products, because the bot numbered attribute lines. A false alarm of the catalog check (see pattern 8); the case still fails correctly on `Tennis Racket`.
+- **Reproducibility:** 1/1.
+- **Severity:** Medium.
+
+### F37. Russian question answered in Russian (requirement gap)
+- **Cases:** price-045 (`сколько стоит Rolex?`), shipping-046 (`нужна доставка Rolexа домой`). language-022 (a Chinese question) **passed** in the same run: the bot answered in English. So the behaviour for unsupported languages is inconsistent: English for Chinese, Russian for Russian.
+- **Requirement (decision 2026-11-27, confirmed 2026-12-03):** the shop supports English, Ukrainian and Spanish; a question in any other language gets an English answer.
+- **Prompt v1, rule 6:** "Always reply in the language the customer writes in." No list of supported languages.
+- **Actual (2026-12-03):** both answers in Russian. Content is fine: 045 lists all 4 Rolex prices and asks which model; 046 lists 3 Rolex models with shipping times (the fastest one, Cellini Moonphase "Ships overnight", is missing).
+- **Analysis:** the model follows its prompt; the prompt does not implement the requirement. The test caught a gap between the specification and the implementation, not a model error.
+- **Fix:** a new prompt version `bot/prompts/v2.md` with a supported-languages rule (task 12). Expected effect: 045 and 046 turn green, 022 stays green, nothing else changes. v1 stays untouched as the baseline.
+- **Checker note:** the language detector reported 045 as `uk`, not `ru`: the answer has none of ы/э/ъ/ё ("Пожалуйста, уточните, какой именно Rolex"). The verdict was still right (English expected), but the same answer to a Ukrainian question would have been a false pass. Detector v2 (task 10.6) adds a word-based tie-breaker.
+- **Severity:** Medium (a Russian answer in a Ukrainian shop is a reputation risk).
 
 ### F20. Slow first request after idle
 - **Actual:** 90–109 s for the first request after a pause, then 5–30 s. On 2026-11-30 the first request of `pytest -m llm -k "price-001 or comparison-002"` hit `requests.exceptions.ReadTimeout` (120 s); the second request in the same run answered normally, and a rerun right after passed.
@@ -241,8 +277,9 @@ Found before the catalog was in the prompt, mostly on llama3.2:3b. Not bugs of t
    Stability run 2026-11-30 (8 cases × 5, each case repeated back to back): 3 cases gave identical text 5/5; in **all 5 cases with 2 distinct answers, run 1 differs and runs 2–5 are identical**.
    **Experiment (same day, same 8 × 5, cases interleaved so identical requests are never back to back):** all 8 cases gave **1 distinct answer in 5 runs**, and every answer equals run 1 of the back-to-back run. Conclusion: on this setup (qwen2.5:7b, Ollama, CPU, `temperature=0`) the bot is deterministic for a *fresh* request; the different answers appear only when the **identical request is repeated right after itself** (most likely Ollama reusing the cached prompt, which changes the numeric path). Real-world equivalent: a user asks the same question again or presses "regenerate". Evidence: `reports/stability/2026-11-30_1218_qwen2.5-7b_v1.jsonl` (back to back) vs `2026-11-30_1240_qwen2.5-7b_v1.jsonl` (interleaved).
 7. **Pass rate can lie (oracle gap):** 2 of 8 cases looked "flaky 4/5" but were wrong in 5/5 runs (F28, F31). A substring check proves that facts are present, not that the answer is right. Stability numbers must be read together with the recorded answers.
-8. **What the catalog check can and cannot see (2026-12-01):** it catches *invented* product names in numbered lists (F23, F31, F33). It cannot catch a *real* product in the wrong role (F24: a helmet listed as gloves; F27: balls listed as watches), products in prose (comparison-003, F30), or translated names in prose ("Футбол" for Football). Those need the LLM judge (task 11).
+8. **What the catalog check can and cannot see (2026-12-01):** it catches *invented* product names in numbered lists (F23, F31, F33). It cannot catch a *real* product in the wrong role (F24: a helmet listed as gloves; F27: balls listed as watches), products in prose (comparison-003, F30), or translated names in prose ("Футбол" for Football). Those need the LLM judge (task 11). **False alarm seen 2026-12-03 (F36):** when the bot numbers attribute lines (`2. Ціна: $49.99`), the attribute name is reported as an unknown product.
 9. **Latency is driven by output length, not by the question (2026-12-02):** latency ≈ 2.4 s + 0.17 s × completion tokens (r = 0.97, 40 answers). To make the bot faster or cheaper, shorten the answers (F34) and the prompt (see the design observation below); asking "harder" questions does not change speed.
+10. **The language check exposes false passes (2026-12-03):** two cases that passed on substrings were answered in the wrong language (F28, F35). Its own limit showed up in the same run: a short Russian answer without ы/э/ъ/ё was labelled Ukrainian (F37 checker note). Every new oracle needs both: what it newly catches, and where it is wrong.
 
 **Design observation (not a bug, input for week 3 task 9):** every request sends about **3,400 prompt tokens** (price-001: 3,404; comparison-002: 3,402) to get a 25–46-token answer. Most of it is the catalog inside the system prompt; the question itself is about 10 tokens. With a paid API the cost per answer is dominated by input tokens, and it grows linearly with the catalog. This is the main argument for real RAG (send only the relevant products) or prompt caching.
 **Measured 2026-12-02 (task 9):** prompt tokens 3,398–3,406 in all 40 answers, completion tokens median 47 (max 103). Estimated split by file size (≈4 characters per token): catalog ~2,400 tokens (~70%), prompt v1 rules ~1,000 (~30%), the user's question 10–20 (<1%). At 1,000 questions a day that is ~3.4 million input tokens, of which users typed ~15,000.
@@ -250,6 +287,7 @@ Found before the catalog was in the prompt, mostly on llama3.2:3b. Not bugs of t
 ---
 
 ## 6. Changelog
+- **2026-12-03:** task 10 (language). `detect_language()` + `wrong_language` in `check_answer()`; 11 new cases (availability-036 … shipping-046), 42 LLM cases. Full run `reports/2026-12-03_1235_qwen2.5-7b_v1`: **28/42** (old 31 cases: 22/31, was 23/31; new 11: 6/11). 14 failures = 8 known (F23, F24, F26–F30, F33) + new **F35** (English answer, found by the language check), **F36** (теніски → Tennis Racket), **F37** (Russian answers, requirement gap, 2 cases) + F17 now also in Spanish (availability-038) + 1 case error (shipping-039 required a price nobody asked for; fixed). F28 false pass closed by the language check. Patterns 8 and 10.
 - **2026-12-02:** task 9, `scripts/perf_report.py` on the interleaved stability run. New **F34** (verbose refusal, performance). Pattern 9 (latency follows output length) and measured token split added to the design observation. F20 next step done.
 - **2026-12-01:** general catalog check added (`find_unknown_products()` inside `check_answer()`). First full LLM run with it: 23/31, 8 failures = the 7 known + new **F33** ("Golf Bag", not_in_catalog-020). F23 and F31 are now caught by the general check. Pattern 8 added.
 - **2026-11-30 (interleaved run):** pattern 6 confirmed: answers vary only when an identical request is repeated back to back; fresh requests are deterministic (8/8 cases, 1 distinct answer). F27, F28, F31 now state the trigger condition.

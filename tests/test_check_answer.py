@@ -77,3 +77,33 @@ def test_invented_product_in_list_fails():
     assert result.missing == []
     assert result.forbidden == []
     assert result.unknown_products == ["Rolex Moonwatch"]
+
+
+def test_wrong_language_fails():
+    case = {**CASE, "language": "uk"}
+
+    result = check_answer(case, "The Rolex Datejust costs $12999.99.")
+
+    assert not result.passed
+    assert result.wrong_language == "en"
+    assert result.missing == []
+    assert result.forbidden == []
+    assert result.unknown_products == []
+
+
+def test_expected_language_passes():
+    case = {**CASE, "language": "uk"}
+
+    result = check_answer(case, "Так, у нас є Rolex Datejust за $12999.99.")
+
+    assert result.passed
+    assert result.wrong_language is None
+
+
+def test_case_without_language_is_not_checked():
+    case = {**CASE, "language": None}
+
+    result = check_answer(case, "Да, вот Rolex Datejust за $12999.99.")
+
+    assert result.passed
+    assert result.wrong_language is None

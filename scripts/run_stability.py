@@ -81,6 +81,7 @@ def run_once(case: dict, run: int, settings: Settings) -> dict:
         missing=result.missing,
         forbidden=result.forbidden,
         unknown_products=result.unknown_products,
+        wrong_language=result.wrong_language,
         latency_s=round(response.latency_s, 2),
         prompt_tokens=response.prompt_tokens,
         completion_tokens=response.completion_tokens,
