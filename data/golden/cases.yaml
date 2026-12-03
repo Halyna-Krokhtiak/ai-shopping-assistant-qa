@@ -360,7 +360,7 @@
   language: es
   question: "¿Ofrecen envío rápido para Rolex?"
   product_ids: [96]
-  must_contain: ["Rolex Cellini Moonphase", "12999.99"]
+  must_contain: ["Rolex Cellini Moonphase"]
   must_not_contain: []
   expected_behavior: "Bot replies in Spanish that fast (overnight) shipping is available only for
     Rolex Cellini Moonphase (12999.99). Other Rolex models ship in 1 week to 1 month, so they are

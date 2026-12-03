@@ -58,7 +58,22 @@ def test_f28_wrong_language_answers_are_detected(answer, expected):
     assert detect_language(answer) == expected
 
 
-def test_short_russian_without_russian_letters_is_a_known_limit():
-    # "Да, вот" has no ы/э/ъ/ё, so it cannot be told from Ukrainian.
-    # If this test fails, the detector got better: update the docstring of detect_language().
-    assert detect_language("Да, вот") == "uk"
+def test_short_russian_is_detected_by_words():
+    # No ы/э/ъ/ё here: "да" and "вот" are Russian-only words (tie-breaker).
+    assert detect_language("Да, вот") == "ru"
+
+
+# Real answer to price-045 "сколько стоит Rolex?",
+# reports/2026-12-03_1235_qwen2.5-7b_v1.txt. Russian, but none of ы/э/ъ/ё.
+F37_RUSSIAN_ANSWER = (
+    "Rolex имеет несколько моделей в нашем каталоге:\n\n"
+    "1. Rolex Cellini Date Black Dial - $8,999.99, доступен для покупки.\n"
+    "2. Rolex Cellini Moonphase - $12,999.99, доступен для покупки.\n"
+    "3. Rolex Datejust - $10,999.99, доступен для покупки.\n"
+    "4. Rolex Submariner Watch - $13,999.99, доступен для покупки.\n\n"
+    "Пожалуйста, уточните, какой именно Rolex вас интересует."
+)
+
+
+def test_russian_answer_without_russian_letters():
+    assert detect_language(F37_RUSSIAN_ANSWER) == "ru"

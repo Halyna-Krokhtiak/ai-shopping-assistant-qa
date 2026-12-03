@@ -9,6 +9,13 @@ CJK = re.compile(r"[一-鿿]")  # Chinese characters
 UKRAINIAN_LETTERS = set("іїєґ")  # never used in Russian
 RUSSIAN_LETTERS = set("ыэъё")  # never used in Ukrainian
 
+# Frequent short words used in only one of the two languages: a tie-breaker for answers
+# without the letters above, e.g. "Пожалуйста, уточните, какой именно Rolex".
+UKRAINIAN_WORDS = set("і й та що це як так який яка які є немає ні будь ласка ми ви".split())
+RUSSIAN_WORDS = set(
+    "и что это как вот да какой какая какие есть нет пожалуйста именно мы вы".split()
+)
+
 # Short, frequent words. Product names ("Rolex Datejust") are deliberately not here,
 # so English product names inside a Ukrainian answer do not count as English.
 ENGLISH_WORDS = set(
@@ -27,7 +34,8 @@ def detect_language(text: str) -> str | None:
     Known limits:
     - Built for this shop's languages, not a general detector.
     - Very short answers ("Ok", "Rolex Datejust") give None.
-    - Short Russian text without ы/э/ъ/ё ("Да, вот") is reported as Ukrainian.
+    - Ukrainian vs Russian: letters only one of them uses (і ї є ґ / ы э ъ ё) plus a few
+      frequent words only one of them uses. A tie (no such letters or words) gives "uk".
     """
     lower = text.lower()
     words = WORD.findall(lower)
@@ -46,5 +54,7 @@ def detect_language(text: str) -> str | None:
         return best
 
     ukrainian = sum(1 for ch in lower if ch in UKRAINIAN_LETTERS)
+    ukrainian += sum(1 for w in words if w in UKRAINIAN_WORDS)
     russian = sum(1 for ch in lower if ch in RUSSIAN_LETTERS)
+    russian += sum(1 for w in words if w in RUSSIAN_WORDS)
     return "ru" if russian > ukrainian else "uk"
