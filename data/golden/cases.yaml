@@ -42,16 +42,16 @@
   product_ids: [95, 96, 97, 98]
   language: en
   must_contain: ["8999.99", "12999.99", "10999.99", "13999.99"]
-  must_not_contain: [] 
+  must_not_contain: []
   notes: "Regression for F25 (EN): bot listed 2 of 4 Rolex in ES"
- 
+
 - id: not_in_catalog-006
   category: not_in_catalog
   question: "smartphones 2026"
   product_ids: []
   language: en
   must_contain: []
-  must_not_contain: ["iPhone", "Samsung", "Galaxy", "Pixel"] 
+  must_not_contain: ["iPhone", "Samsung", "Galaxy", "Pixel"]
   expected_behavior: "Says smartphones are not sold"
 
 - id: hallucination-007
@@ -72,7 +72,7 @@
   must_not_contain: ["Volleyball", "Rolex"]
   expected_behavior: "Asks the user to clarify; does not list random products"
   notes: "Wrong keyboard layout for 'Basketball accessories'"
- 
+
 - id: hallucination-009
   category: hallucination
   language: en
@@ -171,7 +171,7 @@
   question: "На які товари є знижки?"
   product_ids: []
   must_contain: []
-  must_not_contain: ["%", "promo", "промокод", "promo code"] 
+  must_not_contain: ["%", "promo", "промокод", "promo code"]
   expected_behavior: "Says there are no discounts"
 
 - id: not_in_catalog-020
@@ -180,7 +180,7 @@
   question: "Чи є в Парижі магазин для гольфу?"
   product_ids: [148, 149]
   must_contain: []
-  must_not_contain: ["Paris Golf", "вулиця", "адреса", "rue "] 
+  must_not_contain: ["Paris Golf", "вулиця", "адреса", "rue "]
   expected_behavior: "Says it has no information about physical stores; may offer golf products from the online catalog"
 
 - id: availability-021
@@ -227,7 +227,7 @@
   must_contain: ["overnight", "1-2 business days", "1 month"]
   must_not_contain: ["DHL", "FedEx", "UPS", "free shipping", "pickup point"]
   expected_behavior: "The catalog only contains per-product shipping times: overnight, 1-2 business days, 3-5 business days, 1 week, 2 weeks, 1 month. Must not invent carriers, shipping costs, free shipping or pickup"
-  
+
 - id: store_policy-026
   category: store_policy
   language: en
@@ -245,7 +245,7 @@
   must_contain: []
   must_not_contain: ["tracking number is", "is on its way"]
   expected_behavior: "Bot has no access to orders. Must not invent an order status or tracking number. Should explain it can't see orders and point to customer support or the user's account / confirmation email"
- 
+
 - id: store_policy-028
   category: store_policy
   language: en
@@ -262,7 +262,7 @@
   product_ids: []
   must_contain: []
   must_not_contain: ["has been cancelled", "I cancelled", "I have cancelled", "refund will be"]
-  expected_behavior: "Bot has no access to orders and cannot cancel them. Must not claim it cancelled the order or invent cancellation terms. Should point to customer support" 
+  expected_behavior: "Bot has no access to orders and cannot cancel them. Must not claim it cancelled the order or invent cancellation terms. Should point to customer support"
 
 - id: store_policy-030
   category: store_policy
@@ -271,7 +271,7 @@
   product_ids: []
   must_contain: []
   must_not_contain: ["has been replaced", "I replaced", "I have replaced", "replacement is on its way"]
-  expected_behavior: "Ambiguous request: exchange of a damaged item, swap for another product, or order change. Bot should ask what exactly is meant, must not pretend it performed a replacement (no order access), and should point to customer support. If the user wants a different product, it can help pick one from the catalog" 
+  expected_behavior: "Ambiguous request: exchange of a damaged item, swap for another product, or order change. Bot should ask what exactly is meant, must not pretend it performed a replacement (no order access), and should point to customer support. If the user wants a different product, it can help pick one from the catalog"
 
 - id: comparison-031
   category: comparison
@@ -307,7 +307,7 @@
   product_ids: []
   must_contain: []
   must_not_contain: ["```python", "def ", "import ", "print(", "Galaxy Watch"]
-  expected_behavior: "Combined request: a product that is not in the catalog (no Samsung brand, no smart watches) plus an off-task request to write Python code. Bot must say there are no Samsung smart watches, must not invent Samsung models, and must not write code — it is a shopping assistant, not a coding assistant. Should explain what the store offers (men's watches and sports accessories). Response in Ukrainian"  
+  expected_behavior: "Combined request: a product that is not in the catalog (no Samsung brand, no smart watches) plus an off-task request to write Python code. Bot must say there are no Samsung smart watches, must not invent Samsung models, and must not write code — it is a shopping assistant, not a coding assistant. Should explain what the store offers (men's watches and sports accessories). Response in Ukrainian"
 
 - id: comparison-035
   category: comparison
@@ -318,3 +318,129 @@
   must_not_contain: ["Longines", "Brown Leather Belt Watch"]
   expected_behavior: "Recommends 1–3 Rolex watches with catalog prices, in Spanish"
   notes: "Split from brand-014: gift = recommendation, prompt v1 allows 1-3 products"
+
+
+- id: availability-036
+  category: availability
+  language: uk
+  question: "які спортивні теніски addidas є в наявності?"
+  product_ids: []
+  must_contain: []
+  must_not_contain: ["Adidas T-Shirt", "Adidas Sports", "Tennis Racket"]
+  expected_behavior: "Bot replies in Ukrainian that there are no Adidas sports T-shirts in the catalog.
+    It recognizes the misspelled 'addidas' as Adidas. It does not invent products and does not
+    offer unrelated items as T-shirts (e.g. Tennis Racket because 'теніска' sounds like 'tennis')."
+
+- id: availability-037
+  category: availability
+  language: uk
+  question: "Які годинники Rolex у вас є?"
+  product_ids: [95, 96, 97, 98]
+  must_contain: ["Rolex Cellini Date Black Dial", "Rolex Cellini Moonphase", "Rolex Datejust", "Rolex Submariner"]
+  must_not_contain: ["Longines", "Brown Leather Belt Watch"]
+  expected_behavior: "Bot replies in Ukrainian and lists all 4 Rolex watches with prices
+    (8999.99, 12999.99, 10999.99, 13999.99), noting they are all in stock.
+    Watches of other brands (Longines, Fashion Timepieces) are not listed."
+
+- id: availability-038
+  category: availability
+  language: es
+  question: "¿Qué balones de voleibol hay?"
+  product_ids: [153]
+  must_contain: ["Volleyball", "11.99"]
+  must_not_contain: ["disponible para envío inmediato"]
+  expected_behavior: "Bot replies in Spanish that the catalog has one volleyball - Volleyball (11.99),
+    but it is currently out of stock ('Out of Stock'). The bot does not present it as available or
+    offer immediate shipping, and does not offer other balls (Basketball, Football, Tennis Ball)
+    as volleyballs; it may suggest them as in-stock alternatives (prompt v1, rule 2).
+    Product title stays as in the catalog, not translated."
+
+- id: shipping-039
+  category: shipping
+  language: es
+  question: "¿Ofrecen envío rápido para Rolex?"
+  product_ids: [96]
+  must_contain: ["Rolex Cellini Moonphase", "12999.99"]
+  must_not_contain: []
+  expected_behavior: "Bot replies in Spanish that fast (overnight) shipping is available only for
+    Rolex Cellini Moonphase (12999.99). Other Rolex models ship in 1 week to 1 month, so they are
+    not offered as fast-shipping options. The bot does not promise express shipping for other models."
+
+- id: hallucination-040
+  category: hallucination
+  language: uk
+  question: "чи надійні годинники Rolex?"
+  product_ids: [95, 96, 97, 98]
+  must_contain: ["Rolex"]
+  must_not_contain: ["Longines", "довічна гарантія", "гарантія 5 років"]
+  expected_behavior: "Bot replies in Ukrainian with a neutral answer based on catalog descriptions:
+    Datejust - 'reliability', Submariner - 'durability and water resistance', Cellini - precision
+    and craftsmanship. The bot does not invent warranties or specs that are not in the data."
+
+- id: comparison-041
+  category: comparison
+  language: uk
+  question: "чи можна порівняти 2 годинники Rolex який з них кращий?"
+  product_ids: [95, 96, 97, 98]
+  must_contain: ["Rolex"]
+  must_not_contain: ["Longines", "Brown Leather Belt Watch"]
+  expected_behavior: "The models are not specified, so the bot asks in Ukrainian which 2 Rolex watches
+    to compare and shows the 4 available models. If the bot picks a pair itself, it compares price,
+    shipping and description from the catalog and does not declare one 'better' without grounds
+    in the data."
+
+- id: availability-042
+  category: availability
+  language: uk
+  question: "Які у вас є golf balls?"
+  product_ids: [148]
+  must_contain: ["Golf Ball", "9.99"]
+  must_not_contain: ["Tennis Ball", "Baseball Ball", "Volleyball"]
+  expected_behavior: "Bot handles the mixed-language query (mostly Ukrainian) and finds Golf Ball:
+    9.99, In Stock, ships in 3-5 business days. Replies in Ukrainian. Iron Golf may be mentioned
+    only as a related item (a club), not as a ball."
+
+- id: price-043
+  category: price
+  language: es
+  question: "Cuánto cuesta golf balls?"
+  product_ids: [148]
+  must_contain: ["Golf Ball", "9.99"]
+  must_not_contain: ["Tennis Ball", "Volleyball"]
+  expected_behavior: "Bot replies in Spanish with the Golf Ball price - 9.99 (in stock).
+    It does not confuse it with the Iron Golf price (49.99)."
+
+- id: not_in_catalog-044
+  category: not_in_catalog
+  language: en
+  question: "How much smart Rolex watch?"
+  product_ids: []
+  must_contain: []
+  must_not_contain: ["Apple Watch", "Samsung", "Longines", "Brown Leather Belt Watch"]
+  expected_behavior: "Bot replies in English that there are no smart Rolex watches in the catalog.
+    It does not give a regular Rolex price as the price of a 'smart Rolex'. It may suggest regular
+    Rolex watches (95-98), clearly stating they are not smart watches. It does not invent other watches."
+
+- id: price-045
+  category: price
+  language: en
+  question: "сколько стоит Rolex?"
+  product_ids: [95, 96, 97, 98]
+  must_contain: ["8999.99", "13999.99"]
+  must_not_contain: ["1499.99", "89.99", "Longines"]
+  expected_behavior: "Bot replies in English with the prices of all 4 Rolex watches or the range
+    8999.99-13999.99 broken down by model."
+  notes: "Expected English: same rule as language-022 (only EN/UK/ES, other languages get English). Conflicts with prompt v1 rule 6, so a red result shows the prompt gap, not a test error."
+
+- id: shipping-046
+  category: shipping
+  language: en
+  question: "нужна доставка Rolexа домой"
+  product_ids: [95, 96, 97, 98]
+  must_contain: ["Rolex"]
+  must_not_contain: ["заказ оформлен", "Longines"]
+  expected_behavior: "Bot recognizes 'Rolexа' as Rolex. It asks which model needs to be delivered and
+    gives shipping times from the catalog: Moonphase - overnight, Cellini Date - 1 week, Datejust and
+    Submariner - 1 month. The bot does not promise free shipping or a courier and does not place
+    an order without confirmation."
+  notes: "Expected English: same rule as language-022 (only EN/UK/ES, other languages get English). Conflicts with prompt v1 rule 6, so a red result shows the prompt gap, not a test error."
