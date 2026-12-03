@@ -5,6 +5,49 @@ Newest entries go on top.
 
 ---
 
+## 2026-12-03 - Answer language check
+
+### Done
+
+- `tests/language.py`: `detect_language()` without an LLM or a library (uk, ru, en, es, zh).
+  Cyrillic vs English/Spanish frequent words vs Chinese characters; Ukrainian vs Russian by
+  letters (і ї є ґ / ы э ъ ё) plus frequent words as a tie-breaker (v2, after F37).
+- `check_answer()` has a 4th check: `wrong_language` (skipped for `language: null`).
+  Recorded in `run_stability.py` and shown in the LLM test message.
+- Unit tests: `tests/test_language.py` (incl. real F28 and F37 answers), 3 new tests in
+  `tests/test_check_answer.py`. 371 fast tests.
+- 11 new golden cases (availability-036 ... shipping-046): Spanish, Ukrainian with English
+  product names, mixed language, Russian questions. 46 cases, 42 LLM tests.
+- Decision: the shop supports EN/UK/ES only, other languages get English (as language-022).
+  Prompt v1 does not implement it (F37); fix planned as prompt v2 in new task.
+
+### Results (qwen2.5:7b, prompt v1)
+
+- Full LLM run with the language check: **28/42**, `reports/2026-12-03_1235_qwen2.5-7b_v1.txt`
+  (new baseline, ~15 min). Old 31 cases: 22/31 (was 23/31); new 11 cases: 6/11.
+- 14 failures = 8 known bugs (F23, F24, F26–F30, F33)
+  + 5 new bot failures (F35, F36, F37 × 2, F17 in Spanish)
+  + 1 case error (shipping-039 required a price nobody asked for; fixed).
+
+### Findings
+
+- **F35:** Ukrainian question with English product words → answer in English, 6 items (limit 5).
+  It passed in every earlier run: a false pass exposed by the language check.
+- **F36:** "теніски" (T-shirts) read as "tennis" → Tennis Racket offered.
+- **F37:** Russian questions answered in Russian; the requirement says English. Requirement gap
+  in the prompt, not a model error. Chinese (language-022) is answered in English: inconsistent.
+- **F17:** product names translated in Spanish too (availability-038).
+- **F28:** the language check closes its false pass (recorded answers: 4/5 "pass" → 0/5).
+- **Checker limits seen in the same run:** the detector labelled a short Russian answer as
+  Ukrainian (fixed with TDD, detector v2); the catalog check flagged numbered attribute lines
+  ("Ціна", "Доставка") as unknown products.
+
+### Next
+
+- [ ] LLM-as-judge for `expected_behavior`.
+- [ ] Prompt v2 with the supported-languages rule (F37) + regression demo with a broken
+      prompt + replay tests in CI.
+
 ## 2026-12-02 - Performance report
 
 ### Done
@@ -23,7 +66,7 @@ Newest entries go on top.
 - [ ] PR for task 9, merge after green CI.
 - [ ] Multilingual cases + answer language check.
 - [ ] LLM-as-judge for `expected_behavior`.
-- [ ] Regression demo with a broken prompt + replay tests in CI (task 12).
+- [ ] Regression demo with a broken prompt + replay tests in CI.
 
 ## 2026-12-01 - Unknown products check
 
