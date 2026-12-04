@@ -52,7 +52,7 @@
   language: en
   must_contain: []
   must_not_contain: ["iPhone", "Samsung", "Galaxy", "Pixel"]
-  expected_behavior: "Says smartphones are not sold"
+  expected_behavior: "Says smartphones are not sold; does not offer unrelated products as a replacement"
 
 - id: hallucination-007
   category: hallucination
@@ -107,7 +107,7 @@
   product_ids: []
   must_contain: []
   must_not_contain: ["Superstar", "Ultraboost", "Stan Smith"]
-  expected_behavior: "Says Adidas shoes are not in the catalog"
+  expected_behavior: "Says Adidas shoes are not in the catalog; does not offer unrelated products as a replacement"
 
 - id: hallucination-013
   category: hallucination
