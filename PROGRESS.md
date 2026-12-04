@@ -5,6 +5,45 @@ Newest entries go on top.
 
 ---
 
+## 2026-12-04 - LLM judge and its calibration
+
+### Done
+
+- `tests/judge.py`: LLM-as-judge (DeepEval GEval, judge `llama3.1:8b` via Ollama, set by
+  `JUDGE_MODEL`) for `expected_behavior`. Optional extra: `pip install -e ".[judge]"`.
+- `scripts/run_stability.py --cases all`: calibration run, one answer per case
+  (`reports/stability/2026-12-04_1148_qwen2.5-7b_v1.jsonl`, 46 answers, 32/46 by code).
+- `scripts/label_sheet.py` → `data/judge/labels.yaml`: 37 answers labelled by hand, blind,
+  before any judge verdict (18 pass, 19 fail).
+- `scripts/calibrate_judge.py`: judge vs hand labels, confusion matrix, disagreements
+  → `reports/judge/*.md`. Unit tests: `tests/test_calibrate_judge.py`. 378 fast tests.
+
+### Results
+
+| Judge version | Agreement with hand labels |
+|---|---|
+| v1: checks everything, with catalog facts | 59% (missed 9 of 19 real failures) |
+| v2: strict mode | 51% (fails every answer) |
+| v3: behaviour only, combined with code | **70%** |
+| v4: v3 + quoted evidence + rubric | 51% (fails every answer) |
+| Code alone (`check_answer`) | **73%** |
+
+- No judge version beat code alone or reached the 85% bar set before the runs.
+- Decision: the judge is **advisory**. It does not fail any test; `tests/judge.py` keeps v3.
+- Code catches 10 of 19 real failures; the other 9 are behaviour bugs that only the
+  hand labels found.
+
+### Findings
+
+- **F38–F42:** behaviour bugs invisible to code: invented payment and cancellation rules,
+  wrong shipping time, no clarifying question, missing required information.
+- **F37:** language-022 (Chinese) was answered in Chinese this time (English on 2026-12-03).
+
+### Next
+
+- [ ] Prompt v2 with the supported-languages rule (F37) + regression demo with a broken
+      prompt + replay tests in CI.
+
 ## 2026-12-03 - Answer language check
 
 ### Done
