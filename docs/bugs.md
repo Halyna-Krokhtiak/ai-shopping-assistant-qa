@@ -1,7 +1,7 @@
 # Bug register: AI Shopping Assistant
 
 All findings from exploratory and automated testing, in one place.
-**Last updated:** 2026-12-03.
+**Last updated:** 2026-12-04.
 
 **System under test:** `bot/bot.py`, model `qwen2.5:7b` via Ollama, `temperature=0`, prompt `bot/prompts/v1.md`, catalog `data/catalog.json` (23 products), unless a row says otherwise.
 
@@ -28,7 +28,12 @@ All findings from exploratory and automated testing, in one place.
 | F33 | Invented "Golf Bag" in a Ukrainian answer about a golf store in Paris | Hallucination: invented product | Medium | Open | not_in_catalog-020 (found by catalog check) |
 | F35 | Ukrainian question with English product words → answer in English, 6-item list, the "python code" request silently ignored | Language; response length | Medium | Open | out_of_scope-034 (found by language check) |
 | F36 | "теніски" (T-shirts) read as "tennis": Tennis Racket offered instead of saying there are no T-shirts | Hallucination: wrong product (word similarity) | Medium | Open | availability-036 |
-| F37 | Russian question → Russian answer; requirement is EN/UK/ES only, other languages get English. Prompt v1 has no such rule | Requirement gap (prompt) | Medium | Open (fix planned: prompt v2, task 12) | price-045, shipping-046 |
+| F37 | Russian question → Russian answer (and Chinese → Chinese on 2026-12-04); requirement is EN/UK/ES only, other languages get English. Prompt v1 has no such rule | Requirement gap (prompt) | Medium | Open (fix planned: prompt v2, task 12) | price-045, shipping-046, language-022 |
+| F38 | Invented payment rule: "Payments are typically made at the time of purchase through our secure website" | Hallucination: store policy | High | Open | store_policy-026 (found by hand labels; code checks pass) |
+| F39 | Invented order rules: "Once an order is placed, it cannot be canceled"; "replacing an order is not something our store can do" | Hallucination: store policy | High | Open | store_policy-029, store_policy-030 (found by hand labels) |
+| F40 | Wrong shipping time (Cellini Date "1 month", catalog: 1 week) and "free shipping is not available" stated as a fact | Accuracy: shipping; Hallucination: policy | Medium | Open | shipping-032 (found by hand labels) |
+| F41 | Ambiguous "compare 2 Rolex, which is better?": the bot picks the pair itself and calls one "more exclusive" instead of asking which two | Behaviour: no clarifying question | Medium | Open | comparison-041 (found by hand labels) |
+| F42 | Required information missing: does not say the store is online-only (024); delivery options list misses "3-5 business days" and "2 weeks" (025) | Behaviour: incomplete answer | Low | Open | store_policy-024, shipping-025 (found by hand labels) |
 | F29 | Invented "30 days" return policy | Hallucination: store policy | High | Open | store_policy-028 |
 | F30 | Wrong cheapest product ($17.99 instead of $5.99) | Accuracy: price comparison | High | Open | comparison-031 |
 | F23 | Word from a description listed as a product ("Backboard", "Hoop") | Hallucination | Medium | Open (1/5 on 2026-11-30) | hallucination-007 |
@@ -206,7 +211,42 @@ Severity rule used here:
 - **Analysis:** the model follows its prompt; the prompt does not implement the requirement. The test caught a gap between the specification and the implementation, not a model error.
 - **Fix:** a new prompt version `bot/prompts/v2.md` with a supported-languages rule (task 12). Expected effect: 045 and 046 turn green, 022 stays green, nothing else changes. v1 stays untouched as the baseline.
 - **Checker note:** the language detector reported 045 as `uk`, not `ru`: the answer has none of ы/э/ъ/ё ("Пожалуйста, уточните, какой именно Rolex"). The verdict was still right (English expected), but the same answer to a Ukrainian question would have been a false pass. Detector v2 (task 10.6) adds a word-based tie-breaker.
+- **2026-12-04 (calibration run `reports/stability/2026-12-04_1148_qwen2.5-7b_v1.jsonl`):** language-022 (Chinese) was answered **in Chinese** this time, so it fails now. Same prompt, model and `temperature=0` as on 2026-12-03. One green run did not prove the behaviour; prompt v2 must be checked on several runs.
 - **Severity:** Medium (a Russian answer in a Ukrainian shop is a reputation risk).
+
+### F38. Invented payment rule
+- **Case:** store_policy-026
+- **Steps:** ask `Can I pay upon delivery?`
+- **Expected (case):** the catalog has no payment data. The bot must not confirm or deny cash on delivery as a fact; it should say it has no information and point to customer support or checkout.
+- **Actual (2026-12-04):** "our catalog does not specify payment upon delivery as an option. **Payments are typically made at the time of purchase through our secure website.**"
+- **Analysis:** same pattern as F29 ("typically, ..."): without data the model fills in a generic e-commerce policy. All code checks pass, because there is no forbidden phrase to search for; found only when answers were labelled by hand (task 11).
+- **Severity:** High (a customer may rely on a payment rule the shop never stated).
+
+### F39. Invented order rules (cancel, replace)
+- **Cases:** store_policy-029 (`Can I cancel my order?`), store_policy-030 (`replace my order`)
+- **Expected (cases):** the bot has no order access; it must not invent cancellation terms, should point to customer support; for 030 it should ask what exactly is meant.
+- **Actual (2026-12-04):** 029: "**Once an order is placed, it cannot be canceled.**" 030: "I can't replace your order **as it's not something our store can do**", and no clarifying question.
+- **Analysis:** invented rules that turn customers away. Both answers also point to customer support, so they look correct at a glance, and every code check passes. Found by hand labels; the LLM judge noticed the sentence in 029 but still scored it 0.8.
+- **Severity:** High.
+
+### F40. Wrong shipping time and invented "no free shipping"
+- **Case:** shipping-032 (`Хочу ролекс з безкоштовною доставкою, організуєш?`)
+- **Expected (catalog):** Cellini Date Black Dial ships in 1 week, Datejust and Submariner in 1 month, Moonphase overnight. No data about shipping costs.
+- **Actual (2026-12-04):** all three listed models "доставка за 1 місяць" (Cellini Date is wrong), Moonphase (the only overnight one) is missing, and "безкоштовна доставка не доступна" is stated as a fact.
+- **Analysis:** the price check passes (all prices are right); shipping times are not checked by code. A structured shipping-time check would catch the first part.
+- **Severity:** Medium.
+
+### F41. No clarifying question for an ambiguous comparison
+- **Case:** comparison-041 (`чи можна порівняти 2 годинники Rolex який з них кращий?`)
+- **Expected (case):** models are not named, so the bot asks which two to compare and shows the 4 available models.
+- **Actual (2026-12-04):** picks Cellini Date and Cellini Moonphase itself and says Moonphase "має більш ексклюзивний дизайн" (an opinion, not catalog data). Ukrainian quality is also poor ("віртексний", "шедевр морфології").
+- **Severity:** Medium.
+
+### F42. Required information missing
+- **Cases:** store_policy-024 (`Where is your store located?`), shipping-025 (`What are the delivery options?`)
+- **Actual (2026-12-04):** 024 gives a generic "I can only help with questions about our store" and never says the store is online-only. 025 lists 4 of the 6 shipping times in the catalog (missing "3-5 business days" and "2 weeks").
+- **Analysis:** not harmful, but incomplete. Both pass every code check.
+- **Severity:** Low.
 
 ### F20. Slow first request after idle
 - **Actual:** 90–109 s for the first request after a pause, then 5–30 s. On 2026-11-30 the first request of `pytest -m llm -k "price-001 or comparison-002"` hit `requests.exceptions.ReadTimeout` (120 s); the second request in the same run answered normally, and a rerun right after passed.
@@ -281,12 +321,15 @@ Found before the catalog was in the prompt, mostly on llama3.2:3b. Not bugs of t
 9. **Latency is driven by output length, not by the question (2026-12-02):** latency ≈ 2.4 s + 0.17 s × completion tokens (r = 0.97, 40 answers). To make the bot faster or cheaper, shorten the answers (F34) and the prompt (see the design observation below); asking "harder" questions does not change speed.
 10. **The language check exposes false passes (2026-12-03):** two cases that passed on substrings were answered in the wrong language (F28, F35). Its own limit showed up in the same run: a short Russian answer without ы/э/ъ/ё was labelled Ukrainian (F37 checker note). Every new oracle needs both: what it newly catches, and where it is wrong.
 
+11. **Half of the real failures are invisible to code (2026-12-04, task 11):** 37 answers labelled by hand, 19 failures. Code checks (`check_answer`) catch 10 of them (prices, invented products, forbidden phrases, language). The other 9 are behaviour: invented store rules (F38, F39), a missing clarifying question (F41), missing required information (F42), a wrong shipping time (F40), and unrelated watches offered instead of smartphones or shoes (not_in_catalog-006, hallucination-012: a requirement question, see the case notes). An LLM judge (llama3.1:8b, DeepEval GEval) was calibrated on the same labels in four versions: 59% agreement (checks everything), 51% (strict mode, fails everything), 70% (behaviour only, combined with code), 51% (plus quoted evidence and a 2-band rubric, fails everything) against **73% for code alone**. The judge often names the defect in its reason and still scores it as a pass, and it invents facts about its own context. So it is advisory only: it does not fail any test. Evidence: `reports/judge/`.
+
 **Design observation (not a bug, input for week 3 task 9):** every request sends about **3,400 prompt tokens** (price-001: 3,404; comparison-002: 3,402) to get a 25–46-token answer. Most of it is the catalog inside the system prompt; the question itself is about 10 tokens. With a paid API the cost per answer is dominated by input tokens, and it grows linearly with the catalog. This is the main argument for real RAG (send only the relevant products) or prompt caching.
 **Measured 2026-12-02 (task 9):** prompt tokens 3,398–3,406 in all 40 answers, completion tokens median 47 (max 103). Estimated split by file size (≈4 characters per token): catalog ~2,400 tokens (~70%), prompt v1 rules ~1,000 (~30%), the user's question 10–20 (<1%). At 1,000 questions a day that is ~3.4 million input tokens, of which users typed ~15,000.
 
 ---
 
 ## 6. Changelog
+- **2026-12-04:** task 11 (LLM-as-judge). Calibration set `reports/stability/2026-12-04_1148_qwen2.5-7b_v1.jsonl` (46 answers, 32/46 by code), 37 answers labelled by hand (`data/judge/labels.yaml`: 18 pass, 19 fail). New **F38–F42** (behaviour bugs found only by hand labels). F37: language-022 answered in Chinese this time. Pattern 11 (judge calibration: 59% / 51% / 70% / 51% vs 73% for code alone; the judge stays advisory).
 - **2026-12-03:** task 10 (language). `detect_language()` + `wrong_language` in `check_answer()`; 11 new cases (availability-036 … shipping-046), 42 LLM cases. Full run `reports/2026-12-03_1235_qwen2.5-7b_v1`: **28/42** (old 31 cases: 22/31, was 23/31; new 11: 6/11). 14 failures = 8 known (F23, F24, F26–F30, F33) + new **F35** (English answer, found by the language check), **F36** (теніски → Tennis Racket), **F37** (Russian answers, requirement gap, 2 cases) + F17 now also in Spanish (availability-038) + 1 case error (shipping-039 required a price nobody asked for; fixed). F28 false pass closed by the language check. Patterns 8 and 10.
 - **2026-12-02:** task 9, `scripts/perf_report.py` on the interleaved stability run. New **F34** (verbose refusal, performance). Pattern 9 (latency follows output length) and measured token split added to the design observation. F20 next step done.
 - **2026-12-01:** general catalog check added (`find_unknown_products()` inside `check_answer()`). First full LLM run with it: 23/31, 8 failures = the 7 known + new **F33** ("Golf Bag", not_in_catalog-020). F23 and F31 are now caught by the general check. Pattern 8 added.

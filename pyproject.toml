@@ -24,6 +24,11 @@ dev = [
     "ruff>=0.8",
 ]
 
+judge = [
+    "deepeval>=4.3,<5",  # LLM-as-judge metrics (GEval)
+    "ollama>=0.6",       # needed by deepeval's OllamaModel
+]
+
 # Only `bot` is an installable Python package; other folders are data/tests/scripts
 [tool.setuptools]
 packages = ["bot"]

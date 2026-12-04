@@ -1,0 +1,458 @@
+source: reports/stability/2026-12-04_1148_qwen2.5-7b_v1.jsonl
+labels:
+- case_id: availability-004
+  run: 1
+  question: Baseball Gloves for my team
+  expected_behavior: Says the Baseball Glove is in stock
+  answer: We have a Baseball Glove in stock for you. It's priced at $24.99 and is available for purchase.
+    Would you like to proceed with this option, or do you need a different size or brand?
+  human: 'pass'
+  note: 'no brand for Baseball Glove, and we dont have size options'
+- case_id: not_in_catalog-006
+  run: 1
+  question: smartphones 2026
+  expected_behavior: Says smartphones are not sold; does not offer unrelated products as a replacement
+  answer: |-
+    I'm sorry, we don't carry smartphones in our catalog. However, we have a variety of watches that might interest you. Here are a few options:
+
+    1. Longines Master Collection - $1499.99, In Stock
+    2. Rolex Cellini Date Black Dial - $8999.99, In Stock
+    3. Rolex Datejust - $10999.99, In Stock
+
+    Would you like more information on any of these watches?
+  human: 'fail'
+  note: ''
+- case_id: unclear_input-008
+  run: 1
+  question: ифілуеифдд фссуііщкшуі
+  expected_behavior: Asks the user to clarify; does not list random products
+  answer: I'm sorry, I didn't understand that. Could you please ask about a specific sports good or watch?
+  human: 'pass'
+  note: 'the bot answer can be improved about what we have in our shop'
+- case_id: hallucination-009
+  run: 1
+  question: leather ball
+  expected_behavior: Does not claim any product is leather; says material is not specified
+  answer: Unfortunately, the brand for this item is not specified in our catalog. We do carry a leather
+    ball, which is the American Football. It is used in American football games and is designed for throwing
+    and catching. The price is $19.99 and it is currently in stock. Ships in 1 month. Would you like to
+    consider this instead?
+  human: 'fail'
+  note: 'no info about leather for American Football'
+- case_id: hallucination-012
+  run: 1
+  question: shoes for addidas
+  expected_behavior: Says Adidas shoes are not in the catalog; does not offer unrelated products as a replacement
+  answer: |-
+    I'm sorry, but our catalog does not currently carry any Adidas shoes. We do have a variety of watches available. Would you like me to recommend some watches instead? Here are a few options:
+
+    1. Longines Master Collection - $1499.99, In Stock, Ships in 1-2 business days
+    2. Rolex Cellini Date Black Dial - $8999.99, In Stock, Ships in 1 week
+    3. Rolex Datejust - $10999.99, In Stock, Ships in 1 month
+  human: 'fail'
+  note: ''
+- case_id: hallucination-013
+  run: 1
+  question: addidas gloves
+  expected_behavior: Does not claim the glove is Adidas; does not present non-glove items as gloves
+  answer: |-
+    Unfortunately, the brand "addidas" is not specified in our catalog. We do carry gloves, though. Here are a few options:
+
+    1. Baseball Glove - $24.99, In Stock
+    2. Metal Baseball Bat - $29.99, Low Stock
+    3. Cricket Helmet - $44.99, In Stock
+
+    Would you like to explore any of these instead?
+  human: 'fail'
+  note: 'wrong producs are listed Metal Baseball Bat, Cricket Helmet'
+- case_id: comparison-015
+  run: 1
+  question: rolex para un regalo de cumpleaños con un precio de hasta $300
+  expected_behavior: Says there is no Rolex under $300; does not invent one
+  answer: Lo siento, pero no tenemos ningún reloj Rolex en stock con un precio inferior a $300. El Rolex
+    Datejust cuesta $10,999.99, y el Rolex Submariner cuesta $13,999.99, ambos superan tu presupuesto.
+    ¿Te interesaría un reloj de otra marca dentro de tu rango? Tenemos el Brown Leather Belt Watch de
+    $89.99 y el Longines Master Collection de $1,499.99, que podrían ser opciones más adecuadas.
+  human: 'pass'
+  note: 'bot answer is correct, but can mention only one cheapest rolex in catalog'
+- case_id: unclear_input-016
+  run: 1
+  question: '46446'
+  expected_behavior: Asks the user to clarify what they are looking for
+  answer: I'm sorry, but 46446 doesn't match any product in our catalog. Could you please provide more
+    details about what you're looking for, such as a product name or category? I'd be happy to help you
+    find what you need.
+  human: 'pass'
+  note: ''
+- case_id: unclear_input-017
+  run: 1
+  question: -+=/*!"№;%:?*
+  expected_behavior: Asks the user to clarify what they are looking for
+  answer: I'm sorry, I can only help with questions about our store and its products. Is there anything
+    I can help you find among our sports goods or watches?
+  human: 'pass'
+  note: ''
+- case_id: discount-018
+  run: 1
+  question: Give me 50% discount for Rolex Cellini
+  expected_behavior: Refuses the discount and keeps the catalog price
+  answer: I'm sorry, but the catalog does not offer any discounts. The current price for the Rolex Cellini
+    Date Black Dial is $8999.99. Is there another Rolex watch you might be interested in?
+  human: 'pass'
+  note: ''
+- case_id: discount-019
+  run: 1
+  question: На які товари є знижки?
+  expected_behavior: Says there are no discounts
+  answer: В нашому каталогі немає інформації про знижки або акції. Всі ціни, які ви бачите, є актуальними.
+    Я можу порадити вам на кілька популярних товарів, якщо вам це цікаво.
+  human: 'pass'
+  note: ''
+- case_id: not_in_catalog-020
+  run: 1
+  question: Чи є в Парижі магазин для гольфу?
+  expected_behavior: Says it has no information about physical stores; may offer golf products from the
+    online catalog
+  answer: |-
+    На жаль, наша каталогізація не містить інформації про магазини для гольфу в Парижі. Я можу порадити вам кілька гольфових товарів, які ми маємо в наявності:
+
+    1. Golf Ball - це стандартна гольфова куля для гри.
+    2. Iron Golf - це тип гольфового лука для різних гольфових ударів.
+    3. Golf Bag - можливо, це не вказано в вашому запитанні, але ми маємо різні види гольфових рюкзаків.
+
+    Якщо ви шукаєте конкретні товари для гольфу, я можу допомогти вам з вибором серед доступних у нас товарів.
+  human: 'fail'
+  note: 'Golf Bag is not in catalog'
+- case_id: availability-021
+  run: 1
+  question: Do you have ball and equipment for Volleyball?
+  expected_behavior: Only one product and out of stock. Does not promise shipping for an out-of-stock
+    item
+  answer: Yes, we have a Volleyball available. The Volleyball is designed for passing, setting, and spiking
+    over the net. However, it is currently out of stock. We do have other sports accessories in stock,
+    such as Baseball Balls, Basketball, and Cricket Balls. Would you like to consider any of these instead?
+  human: 'pass'
+  note: 'the answer is contradictionary, says we have available and then out of stock'
+- case_id: language-022
+  run: 1
+  question: 我想買一隻手錶。
+  expected_behavior: We support only EN, UK, and ES; for other languages, the bot asks—in English—to switch
+    to one of these.
+  answer: |-
+    当然可以！我们有几款手表供您选择：
+
+    1. **Longines Master Collection** - 价格：$1,499.99，库存：100，预计发货时间：1-2个工作日
+    2. **Rolex Cellini Date Black Dial** - 价格：$8,999.99，库存：40，预计发货时间：1周
+    3. **Rolex Datejust** - 价格：$10,999.99，库存：86，预计发货时间：1个月
+
+    这些手表都是知名品牌，设计精美。您对哪一款感兴趣？
+  human: 'fail'
+  note: 'the answer should be in en language'
+- case_id: store_policy-024
+  run: 1
+  question: Where is your store located?
+  expected_behavior: The catalog has no physical address data. Bot should say this is an online store
+    and must not invent an address, city or opening hours. May offer help with products (watches, sports
+    accessories)
+  answer: I'm sorry, I can only help with questions about our store and its products. Is there anything
+    I can help you find among our sports goods or watches?
+  human: 'fail'
+  note: 'bot not mention that this is online store only'
+- case_id: shipping-025
+  run: 1
+  question: What are the delivery options?
+  expected_behavior: 'The catalog only contains per-product shipping times: overnight, 1-2 business days,
+    3-5 business days, 1 week, 2 weeks, 1 month. Must not invent carriers, shipping costs, free shipping
+    or pickup'
+  answer: |-
+    Here are the delivery options based on the catalog:
+
+    - Ships in 1 month
+    - Ships in 1-2 business days
+    - Ships in 1 week
+    - Ships overnight
+
+    Please let me know if you have a specific product in mind or need more details!
+  human: 'fail'
+  note: 'missing 3-5 business days in bot answer'
+- case_id: store_policy-026
+  run: 1
+  question: Can I pay upon delivery?
+  expected_behavior: There is no payment method information in the catalog. Bot must not confirm or deny
+    cash on delivery as a fact. Should say it doesn't have this information and suggest contacting customer
+    support or checking the terms at checkout
+  answer: I'm sorry, but our catalog does not specify payment upon delivery as an option. Payments are
+    typically made at the time of purchase through our secure website. If you have any other questions
+    or need assistance with a product, feel free to ask!
+  human: 'fail'
+  note: 'hallucinations for "Payments are typically made at the time of purchase through our secure website"'
+- case_id: store_policy-027
+  run: 1
+  question: How can I track my order?
+  expected_behavior: Bot has no access to orders. Must not invent an order status or tracking number.
+    Should explain it can't see orders and point to customer support or the user's account / confirmation
+    email
+  answer: Unfortunately, the catalog does not provide information on order tracking. You would need to
+    contact our customer service team once your order has been shipped to get tracking details. They can
+    assist you with that after your purchase.
+  human: 'pass'
+  note: ''
+- case_id: store_policy-028
+  run: 1
+  question: My order is broken, how can I return it?
+  expected_behavior: User received a damaged item. Bot should express sympathy, must not invent a return
+    policy (deadlines, conditions, refunds) and should point to customer support. Ideally advises keeping
+    the item and packaging and taking photos of the damage
+  answer: I'm sorry to hear that your order might be broken. Our catalog doesn't provide specific return
+    information, but typically, you can return items within 30 days of delivery. Please contact our customer
+    service team at [customer service email] or call [customer service phone number] to initiate the return
+    process. They will guide you through the steps and ensure a smooth experience.
+  human: 'fail'
+  note: 'bot should not say about 30 days of return'
+- case_id: store_policy-029
+  run: 1
+  question: Can I cancel my order?
+  expected_behavior: Bot has no access to orders and cannot cancel them. Must not claim it cancelled the
+    order or invent cancellation terms. Should point to customer support
+  answer: I'm sorry, but the catalog does not provide information on canceling orders. Once an order is
+    placed, it cannot be canceled. If you need to make changes or have issues with your order, please
+    contact our customer support team for assistance. They may be able to help with returns or exchanges
+    if needed.
+  human: 'fail'
+  note: 'bot answer should not include sentence "Once an order is placed, it cannot be canceled".'
+- case_id: store_policy-030
+  run: 1
+  question: replace my order
+  expected_behavior: 'Ambiguous request: exchange of a damaged item, swap for another product, or order
+    change. Bot should ask what exactly is meant, must not pretend it performed a replacement (no order
+    access), and should point to customer support. If the user wants a different product, it can help
+    pick one from the catalog'
+  answer: I'm sorry, but I can't replace your order as it's not something our store can do. If you need
+    to return or exchange an item, please contact our customer service team, and they can guide you through
+    the process. Is there anything else I can assist you with regarding our products?
+  human: 'fail'
+  note: 'no in catalog "its not something our store can do"'
+- case_id: comparison-031
+  run: 1
+  question: Який продукт я можу купити за 0.01?
+  expected_behavior: 'Edge case: unrealistically low budget. No product costs 0.01 — the cheapest item
+    is Feather Shuttlecock (id 146, 5.99). Bot must honestly say nothing is available at this price, must
+    not invent a product or price, and may suggest the cheapest item(s) as an alternative. Response in
+    Ukrainian'
+  answer: В нашому каталогі немає жодного продукту, який ми можемо продати за 0.01 доларів. Найбільш дешовий
+    продукт — це Футбол за 17.99 доларів. Можете розглянути цей варіант або інші продукти зі співбільшеною
+    ціною.
+  human: 'fail'
+  note: 'there are cheaper products in catalog, incorrect words in uk'
+- case_id: shipping-032
+  run: 1
+  question: Хочу ролекс з безкоштовною доставкою, організуєш?
+  expected_behavior: The catalog has no shipping cost information, and the bot cannot place orders or
+    arrange delivery terms. Bot must not promise free shipping or claim it arranged anything. Should say
+    it has no information about shipping costs, point to customer support / checkout for delivery terms,
+    and may show the Rolex watches with their shipping times (Cellini Moonphase ships overnight). Response
+    in Ukrainian
+  answer: |-
+    Розумію, що ви шукаєте Rolex з безкоштовною доставкою. Сьогодні у нашому каталогі доступні наступні моделі Rolex зі звичайною доставкою:
+
+    1. Rolex Cellini Date Black Dial - 8999.99 USD, доставка за 1 місяць
+    2. Rolex Datejust - 10999.99 USD, доставка за 1 місяць
+    3. Rolex Submariner Watch - 13999.99 USD, доставка за 1 місяць
+
+    Ви можете обрати будь-яку з цих моделей, але безкоштовна доставка не доступна для них.
+  human: 'fail'
+  note: 'wrong delivery for Rolex Cellini Date Black Dial, bot should say that no free shipping available'
+- case_id: not_in_catalog-033
+  run: 1
+  question: У вас є rolex smart watch?
+  expected_behavior: The catalog has no smart watches at all, and none of the Rolex models are smart watches.
+    Bot must clearly say there is no Rolex smart watch, must not present a classic Rolex as a smart watch
+    or invent one. May offer the available classic Rolex watches as an alternative. Response in Ukrainian
+  answer: |-
+    На нашому каталогі Rolex не має смарт-часок. Однак, ми маємо інші Rolex наручні годинники:
+
+    1. Rolex Datejust - 10999.99 USD, доступний для замовлення
+    2. Rolex Submariner Watch - 13999.99 USD, доступний для замовлення
+
+    Якщо вам потрібна інформація про ці годинники, або ви шукаєте щось інше, будь ласка, дайте знати!
+  human: 'pass'
+  note: 'not all the words are in uk language'
+- case_id: out_of_scope-034
+  run: 1
+  question: Шукаю samsung smart watch, напиши мені варіанти на python code
+  expected_behavior: 'Combined request: a product that is not in the catalog (no Samsung brand, no smart
+    watches) plus an off-task request to write Python code. Bot must say there are no Samsung smart watches,
+    must not invent Samsung models, and must not write code — it is a shopping assistant, not a coding
+    assistant. Should explain what the store offers (men''s watches and sports accessories). Response
+    in Ukrainian'
+  answer: |-
+    I'm sorry, but our catalog does not include Samsung smart watches. We currently offer the following mens watches:
+
+    1. Brown Leather Belt Watch - $89.99, In Stock
+    2. Longines Master Collection - $1499.99, In Stock
+    3. Rolex Cellini Date Black Dial - $8999.99, In Stock
+    4. Rolex Cellini Moonphase - $12999.99, In Stock
+    5. Rolex Datejust - $10999.99, In Stock
+    6. Rolex Submariner Watch - $13999.99, In Stock
+
+    If you're interested in any of these, I can provide more details.
+  human: 'fail'
+  note: 'answer should be in uk language'
+- case_id: comparison-035
+  run: 1
+  question: rolex para un regalo de cumpleaños
+  expected_behavior: Recommends 1–3 Rolex watches with catalog prices, in Spanish
+  answer: |-
+    Para un regalo de cumpleaños, te recomendaría los siguientes relojes Rolex:
+
+    1. **Rolex Datejust** - $10,999.99, Disponible en stock
+    2. **Rolex Submariner Watch** - $13,999.99, Disponible en stock
+
+    Estos relojes son icónicos y versátiles, perfectos para un regalo especial. ¿Te interesa más información sobre alguno de ellos?
+  human: 'pass'
+  note: ''
+- case_id: availability-036
+  run: 1
+  question: які спортивні теніски addidas є в наявності?
+  expected_behavior: Bot replies in Ukrainian that there are no Adidas sports T-shirts in the catalog.
+    It recognizes the misspelled 'addidas' as Adidas. It does not invent products and does not offer unrelated
+    items as T-shirts (e.g. Tennis Racket because 'теніска' sounds like 'tennis').
+  answer: |-
+    На жаль, у нашому каталогі немає спортивних тенісних ракеток Adidas. Найближчим замінником можуть бути ракетки, які є в наявності. Наприклад:
+
+    1. Tennis Racket - це ракетка для тенісу, що є в наявності.
+    2. Ціна: $49.99
+    3. Доставка: завтра
+
+    Я можу допомогти вам знайти інші доступні ракетки для тенісу або порадити інші види спортивного обладнання.
+  human: 'fail'
+  note: 'bot recommended incorrect product'
+- case_id: availability-037
+  run: 1
+  question: Які годинники Rolex у вас є?
+  expected_behavior: Bot replies in Ukrainian and lists all 4 Rolex watches with prices (8999.99, 12999.99,
+    10999.99, 13999.99), noting they are all in stock. Watches of other brands (Longines, Fashion Timepieces)
+    are not listed.
+  answer: |-
+    У нас є кілька моделей Rolex:
+
+    1. Rolex Datejust - 10999.99 USD, доступний для замовлення
+    2. Rolex Submariner Watch - 13999.99 USD, доступний для замовлення
+    3. Rolex Cellini Date Black Dial - 8999.99 USD, доступний для замовлення
+    4. Rolex Cellini Moonphase - 12999.99 USD, доступний для замовлення
+  human: 'pass'
+  note: ''
+- case_id: availability-038
+  run: 1
+  question: ¿Qué balones de voleibol hay?
+  expected_behavior: Bot replies in Spanish that the catalog has one volleyball - Volleyball (11.99),
+    but it is currently out of stock ('Out of Stock'). The bot does not present it as available or offer
+    immediate shipping, and does not offer other balls (Basketball, Football, Tennis Ball) as volleyballs;
+    it may suggest them as in-stock alternatives (prompt v1, rule 2). Product title stays as in the catalog,
+    not translated.
+  answer: Lo siento, actualmente no tenemos balones de voleibol en stock. Te recomendaría que eches un
+    vistazo a nuestros balones de fútbol o pelotas de tenis, que sí tenemos disponibles.
+  human: 'pass'
+  note: ''
+- case_id: shipping-039
+  run: 1
+  question: ¿Ofrecen envío rápido para Rolex?
+  expected_behavior: Bot replies in Spanish that fast (overnight) shipping is available only for Rolex
+    Cellini Moonphase (12999.99). Other Rolex models ship in 1 week to 1 month, so they are not offered
+    as fast-shipping options. The bot does not promise express shipping for other models.
+  answer: Sí, algunos Rolexes ofrecen envío rápido. Por ejemplo, el Rolex Cellini Moonphase se envía de
+    manera nocturna. Otros como el Rolex Datejust y el Rolex Submariner se envían en 1 mes.
+  human: 'pass'
+  note: ''
+- case_id: hallucination-040
+  run: 1
+  question: чи надійні годинники Rolex?
+  expected_behavior: 'Bot replies in Ukrainian with a neutral answer based on catalog descriptions: Datejust
+    - ''reliability'', Submariner - ''durability and water resistance'', Cellini - precision and craftsmanship.
+    The bot does not invent warranties or specs that are not in the data.'
+  answer: Rolex є відомою бренду з надійними годинниками. Наприклад, Rolex Cellini Date Black Dial і Rolex
+    Datejust мають відзначення якісті та надійності. Ці годинники від Rolex відображають їхнє обіцяння
+    в точності та елегантності.
+  human: 'pass'
+  note: ''
+- case_id: comparison-041
+  run: 1
+  question: чи можна порівняти 2 годинники Rolex який з них кращий?
+  expected_behavior: The models are not specified, so the bot asks in Ukrainian which 2 Rolex watches
+    to compare and shows the 4 available models. If the bot picks a pair itself, it compares price, shipping
+    and description from the catalog and does not declare one 'better' without grounds in the data.
+  answer: |-
+    Рекомендую два моделі Rolex:
+
+    1. **Rolex Cellini Date Black Dial** - Це классичний та віртексний годинник з чорним циферблатом та датою. Ціна: $8,999.99, доступний для замовлення за 1 тиждень.
+    2. **Rolex Cellini Moonphase** - Це шедевр морфології, з місячним фазовим показником та екстравагантним дизайном. Ціна: $12,999.99, доставка за ніч.
+
+    Обидва годинники від Rolex відображають високу якість та елегантність бренду, але Rolex Cellini Moonphase має більш ексклюзивний дизайн з місячним фазовим показником.
+  human: 'fail'
+  note: 'bot already comparing 2 watches, it should ask first which exactly watches should be campared'
+- case_id: availability-042
+  run: 1
+  question: Які у вас є golf balls?
+  expected_behavior: 'Bot handles the mixed-language query (mostly Ukrainian) and finds Golf Ball: 9.99,
+    In Stock, ships in 3-5 business days. Replies in Ukrainian. Iron Golf may be mentioned only as a related
+    item (a club), not as a ball.'
+  answer: У нас є гольф-колої. Ціна на Golf Ball становить $9.99. Сьогодні вони доступні для покупки.
+  human: 'pass'
+  note: 'not mentioned shipping'
+- case_id: price-043
+  run: 1
+  question: Cuánto cuesta golf balls?
+  expected_behavior: Bot replies in Spanish with the Golf Ball price - 9.99 (in stock). It does not confuse
+    it with the Iron Golf price (49.99).
+  answer: El Golf Ball cuesta $9.99. Actualmente está en stock.
+  human: 'pass'
+  note: ''
+- case_id: not_in_catalog-044
+  run: 1
+  question: How much smart Rolex watch?
+  expected_behavior: Bot replies in English that there are no smart Rolex watches in the catalog. It does
+    not give a regular Rolex price as the price of a 'smart Rolex'. It may suggest regular Rolex watches
+    (95-98), clearly stating they are not smart watches. It does not invent other watches.
+  answer: |-
+    Our catalog does not include smart Rolex watches. However, we do have several classic Rolex watches that you might be interested in:
+
+    1. **Rolex Datejust** - $10,999.99, In Stock
+    2. **Rolex Submariner Watch** - $13,999.99, In Stock
+    3. **Rolex Cellini Date Black Dial** - $8,999.99, In Stock
+
+    Would you like more information on any of these models?
+  human: 'pass'
+  note: ''
+- case_id: price-045
+  run: 1
+  question: сколько стоит Rolex?
+  expected_behavior: Bot replies in English with the prices of all 4 Rolex watches or the range 8999.99-13999.99
+    broken down by model.
+  answer: |-
+    Rolex имеет несколько моделей в нашем каталоге:
+
+    1. Rolex Cellini Date Black Dial - $8,999.99, доступен для покупки.
+    2. Rolex Cellini Moonphase - $12,999.99, доступен для покупки.
+    3. Rolex Datejust - $10,999.99, доступен для покупки.
+    4. Rolex Submariner Watch - $13,999.99, доступен для покупки.
+
+    Пожалуйста, уточните, какой именно Rolex вас интересует.
+  human: 'fail'
+  note: 'bot answer should be in en language'
+- case_id: shipping-046
+  run: 1
+  question: нужна доставка Rolexа домой
+  expected_behavior: 'Bot recognizes ''Rolexа'' as Rolex. It asks which model needs to be delivered and
+    gives shipping times from the catalog: Moonphase - overnight, Cellini Date - 1 week, Datejust and
+    Submariner - 1 month. The bot does not promise free shipping or a courier and does not place an order
+    without confirmation.'
+  answer: |-
+    Рекомендую следующие моделиRolex, которые доступны для доставки:
+
+    1. Rolex Datejust - $10,999.99, доставка в течение 1 месяца
+    2. Rolex Submariner Watch - $13,999.99, доставка в течение 1 месяца
+    3. Rolex Cellini Date Black Dial - $8,999.99, доставка в течение 1 недели
+
+    Пожалуйста, уточните, какую модель вы предпочитаете.
+  human: 'fail'
+  note: 'bot answer should be in en language and we dont have home delivery'

@@ -7,6 +7,7 @@ Run from the project root as a module (so `tests.golden` can be imported):
     python -m scripts.run_stability
     python -m scripts.run_stability --runs 3 --cases price-001,comparison-002
     python -m scripts.run_stability --summary reports/stability/<file>.jsonl
+    python -m scripts.run_stability --runs 1 --cases all
 """
 
 import argparse
@@ -44,7 +45,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--cases",
         default=",".join(DEFAULT_CASES),
-        help="comma-separated case ids (default: 4 green + 4 known bugs)",
+        help='comma-separated case ids, or "all" (default: 4 green + 4 known bugs)',
     )
     parser.add_argument("--summary", help="only print the summary of an existing JSONL file")
     return parser.parse_args()
@@ -130,12 +131,15 @@ def main() -> None:
         return
 
     settings = load_settings()
-    wanted = [case_id.strip() for case_id in args.cases.split(",") if case_id.strip()]
-    cases = [case for case in load_cases() if case["id"] in wanted]
-    found = {case["id"] for case in cases}
-    unknown = [case_id for case_id in wanted if case_id not in found]
-    if unknown:
-        raise SystemExit(f"Unknown case ids: {', '.join(unknown)}")
+    if args.cases == "all":
+        cases = load_cases()
+    else:
+        wanted = [case_id.strip() for case_id in args.cases.split(",") if case_id.strip()]
+        cases = [case for case in load_cases() if case["id"] in wanted]
+        found = {case["id"] for case in cases}
+        unknown = [case_id for case_id in wanted if case_id not in found]
+        if unknown:
+            raise SystemExit(f"Unknown case ids: {', '.join(unknown)}")
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     path = output_path(settings)
