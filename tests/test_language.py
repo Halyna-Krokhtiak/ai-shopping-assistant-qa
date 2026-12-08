@@ -63,6 +63,15 @@ def test_short_russian_is_detected_by_words():
     assert detect_language("Да, вот") == "ru"
 
 
+@pytest.mark.parametrize(
+    "question",
+    ["сколько стоит Rolex?", "нужна доставка Rolexа домой"],
+    ids=["price-045", "shipping-046"],
+)
+def test_short_russian_question_is_ru(question):
+    assert detect_language(question) == "ru"
+
+
 # Real answer to price-045 "сколько стоит Rolex?",
 # reports/2026-12-03_1235_qwen2.5-7b_v1.txt. Russian, but none of ы/э/ъ/ё.
 F37_RUSSIAN_ANSWER = (
