@@ -12,7 +12,7 @@ from pathlib import Path
 
 import yaml
 
-from tests.language import detect_language
+from bot.language import detect_language
 
 ROOT = Path(__file__).resolve().parent.parent
 CASES_PATH = ROOT / "data" / "golden" / "cases.yaml"

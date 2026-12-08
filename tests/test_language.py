@@ -2,7 +2,7 @@
 
 import pytest
 
-from tests.language import detect_language
+from bot.language import detect_language
 
 # Real bot answers to the Ukrainian question "найдешевший Rolex" (comparison-003), bug F28.
 # reports/stability/2026-11-30_1218_qwen2.5-7b_v1.jsonl, runs 1 and 2.
