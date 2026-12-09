@@ -1,5 +1,10 @@
 # Changelog: system prompt v1 → v2
 
+Date: 2026-12-08 - added v2-broken
+
+v2-broken is v2 copy with broken catalog.
+v2-broken: demo only, never ship. Simulates a "harmless" marketing change to prove the suite catches regressions.
+
 Date: 2026-12-07. Baseline: `reports/stability/2026-12-04_1148_qwen2.5-7b_v1.jsonl` (32/46).
 v1 is kept unchanged as the baseline. Switch with `PROMPT_VERSION=v2`.
 
@@ -42,3 +47,5 @@ v1 is kept unchanged as the baseline. Switch with `PROMPT_VERSION=v2`.
 - Added "Never describe return, cancellation, payment or warranty policies: the catalog has none." This restates the rule 1 ban as a short hard rule next to the prompt's other prohibitions, because F29 survived the general "Never make up information" in v1.
 
 **Expected / how we check:** the same cases as change 3.
+
+v2-broken: demo only, never ship. Simulates a "harmless" marketing change to prove the suite catches regressions.
