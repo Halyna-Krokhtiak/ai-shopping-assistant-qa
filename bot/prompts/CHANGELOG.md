@@ -5,6 +5,9 @@ Date: 2026-12-08 - added v2-broken
 v2-broken is v2 copy with broken catalog.
 v2-broken: demo only, never ship. Simulates a "harmless" marketing change to prove the suite catches regressions.
 
+Attempt 1 (run 1702): a "round prices" rule was ignored by the model (0 of 57 prices rounded); 8 cases changed status from noise alone.
+Attempt 2 (1730): {{CATALOG}} -> {{CATALOGUE}}, bot has no catalog: 33/46 -> 21/46, 13 regressed.
+
 Date: 2026-12-07. Baseline: `reports/stability/2026-12-04_1148_qwen2.5-7b_v1.jsonl` (32/46).
 v1 is kept unchanged as the baseline. Switch with `PROMPT_VERSION=v2`.
 
