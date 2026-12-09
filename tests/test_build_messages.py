@@ -1,6 +1,19 @@
 import pytest
 
-from bot.bot import LANGUAGE_GUARD, build_messages
+from bot.bot import LANGUAGE_GUARD, build_messages, build_system_prompt
+
+
+def test_prompt_without_catalog_placeholder_fails_fast():
+    with pytest.raises(ValueError, match="placeholder"):
+        build_system_prompt("v2-broken")
+
+
+@pytest.mark.parametrize("version", ["v1", "v2"])
+def test_real_prompts_get_the_catalog(version):
+    prompt = build_system_prompt(version)
+
+    assert "Rolex Submariner" in prompt
+    assert "{{CATALOG}}" not in prompt
 
 
 def test_russian_question_gets_language_guard():

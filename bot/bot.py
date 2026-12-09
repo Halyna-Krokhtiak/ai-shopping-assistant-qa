@@ -46,6 +46,8 @@ def build_system_prompt(prompt_version: str) -> str:
     """Load the prompt template for the given version and insert the catalog."""
     path = PROMPTS_DIR / f"{prompt_version}.md"
     template = path.read_text(encoding="utf-8")
+    if CATALOG_PLACEHOLDER not in template:
+        raise ValueError(f"Prompt {prompt_version} has no {CATALOG_PLACEHOLDER} placeholder")
     catalog_json = json.dumps(load_catalog(), ensure_ascii=False)
     return template.replace(CATALOG_PLACEHOLDER, catalog_json)
 
