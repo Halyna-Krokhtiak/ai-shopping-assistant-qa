@@ -5,6 +5,57 @@ Newest entries go on top.
 
 ---
 
+## 2026-12-09 - Prompt v2, language guard, regression demo, replay tests
+
+### Done
+
+- `bot/prompts/v2.md` + `bot/prompts/CHANGELOG.md`: EN/UK/ES only (others → English),
+  alternatives only of the same type, store policies → "not available, contact support".
+  v1 kept unchanged as the baseline.
+- `scripts/compare_runs.py`: diff of two recorded runs case by case (fixed / regressed /
+  still failing / still passing) → `reports/stability/<after>_vs_<before>.md`. 4 unit tests.
+- Language guard in code: `detect_language()` moved to `bot/language.py`; `build_messages()`
+  adds "Answer in English only" after the question for a clearly unsupported language
+  (`None` → nothing). Detector re-checked on the 46 questions: short Russian questions were
+  read as `uk` → ru-only words added (TDD; the red test also caught a missing space in
+  implicit string concatenation). `tests/test_build_messages.py`.
+- Regression demo `bot/prompts/v2-broken.md`: attempt 1 "round prices" (run 1702),
+  attempt 2 `{{CATALOGUE}}` typo, no catalog (run 1730).
+- Oracle fix found by the demo: numbers are matched as whole numbers (`contains()` in
+  `tests/golden.py`), so "9.99" no longer matches "$29.99". 4 unit tests.
+- Fail-fast: `build_system_prompt()` raises `ValueError` without the `{{CATALOG}}`
+  placeholder (`v2-broken.md` is the test data); positive test for v1/v2.
+- Replay tests in CI: `scripts/make_replay_set.py` → `data/replay/answers.jsonl`
+  (173 real answers from 5 runs), `tests/test_replay.py` re-checks every answer on each PR.
+  Draft PR #14 reverted the oracle fix: CI failed on exactly one test (availability-042).
+- 570 fast tests (was 378), ruff clean.
+
+### Results
+
+| Run | Prompt | Pass | Note |
+|---|---|---|---|
+| 2026-12-04_1148 | v1 | 32/46 | baseline |
+| 2026-12-07_1231 | v2 | 33/46 | 3 regressed, 4 fixed; language rule 0/3 |
+| 2026-12-08_1524 | v2 + guard | 9/9 | language cases × 3, all English |
+| 2026-12-08_1702 | v2-broken (round prices) | 33/46 | rule ignored (0 of 57 prices rounded); 8 flips = noise |
+| 2026-12-08_1730 | v2-broken (no catalog) | 21/46 | 13 regressed: the suite catches it |
+
+### Findings
+
+- **F37 fixed** by the guard in code: a rule in the prompt is a request, code is a guarantee.
+- **Noise floor:** a prompt edit the model ignored still flipped 8 of 46 cases at
+  `temperature=0`. A 1–3 case difference between two single runs (32 → 33) proves nothing.
+- **Mutation testing:** breaking the bot on purpose showed what the tests cannot see
+  (oracle substring bug, cases that do not check invented prices or brands).
+- New **F43** (other-type replacements on v2: 012, 021) and **F44** (shipping-025 regressed).
+- Case defect: not_in_catalog-033 `must_not_contain "Rolex Smart"` matches an honest refusal.
+- Decision: v2 is **not** the default yet (rule works only partly, gain within noise).
+
+### Next
+
+- [ ] Fix case not_in_catalog-033; look into F44 (shipping-025) with repeated runs.
+- [ ] README as a test strategy, results report.
+
 ## 2026-12-04 - LLM judge and its calibration
 
 ### Done

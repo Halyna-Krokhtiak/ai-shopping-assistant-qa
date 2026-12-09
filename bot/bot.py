@@ -8,11 +8,19 @@ from pathlib import Path
 import requests
 
 from bot.config import Settings, load_settings
+from bot.language import detect_language
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 CATALOG_PATH = PROJECT_ROOT / "data" / "catalog.json"
 PROMPTS_DIR = PROJECT_ROOT / "bot" / "prompts"
 CATALOG_PLACEHOLDER = "{{CATALOG}}"
+
+SUPPORTED_LANGUAGES = {"en", "uk", "es"}
+# Added after the question, because the same rule inside the system prompt was ignored
+# in 3 of 3 cases (F37). The last message is what the model "remembers" best.
+LANGUAGE_GUARD = (
+    "The customer wrote in a language this shop does not support. Answer in English only."
+)
 
 
 @dataclass(frozen=True)
@@ -38,8 +46,23 @@ def build_system_prompt(prompt_version: str) -> str:
     """Load the prompt template for the given version and insert the catalog."""
     path = PROMPTS_DIR / f"{prompt_version}.md"
     template = path.read_text(encoding="utf-8")
+    if CATALOG_PLACEHOLDER not in template:
+        raise ValueError(f"Prompt {prompt_version} has no {CATALOG_PLACEHOLDER} placeholder")
     catalog_json = json.dumps(load_catalog(), ensure_ascii=False)
     return template.replace(CATALOG_PLACEHOLDER, catalog_json)
+
+
+def build_messages(question: str, prompt_version: str) -> list[dict]:
+    """Chat messages for one question: system prompt, the question, and the language guard
+    when the question is clearly in an unsupported language."""
+    messages = [
+        {"role": "system", "content": build_system_prompt(prompt_version)},
+        {"role": "user", "content": question},
+    ]
+    language = detect_language(question)
+    if language is not None and language not in SUPPORTED_LANGUAGES:
+        messages.append({"role": "system", "content": LANGUAGE_GUARD})
+    return messages
 
 
 def ask(question: str, settings: Settings | None = None) -> BotResponse:
@@ -48,10 +71,7 @@ def ask(question: str, settings: Settings | None = None) -> BotResponse:
 
     payload = {
         "model": settings.model,
-        "messages": [
-            {"role": "system", "content": build_system_prompt(settings.prompt_version)},
-            {"role": "user", "content": question},
-        ],
+        "messages": build_messages(question, settings.prompt_version),
         "stream": False,
         "options": {
             "temperature": settings.temperature,

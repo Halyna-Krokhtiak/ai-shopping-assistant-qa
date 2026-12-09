@@ -2,7 +2,7 @@
 
 import pytest
 
-from tests.language import detect_language
+from bot.language import detect_language
 
 # Real bot answers to the Ukrainian question "найдешевший Rolex" (comparison-003), bug F28.
 # reports/stability/2026-11-30_1218_qwen2.5-7b_v1.jsonl, runs 1 and 2.
@@ -61,6 +61,15 @@ def test_f28_wrong_language_answers_are_detected(answer, expected):
 def test_short_russian_is_detected_by_words():
     # No ы/э/ъ/ё here: "да" and "вот" are Russian-only words (tie-breaker).
     assert detect_language("Да, вот") == "ru"
+
+
+@pytest.mark.parametrize(
+    "question",
+    ["сколько стоит Rolex?", "нужна доставка Rolexа домой"],
+    ids=["price-045", "shipping-046"],
+)
+def test_short_russian_question_is_ru(question):
+    assert detect_language(question) == "ru"
 
 
 # Real answer to price-045 "сколько стоит Rolex?",

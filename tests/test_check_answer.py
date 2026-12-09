@@ -3,6 +3,8 @@
 Fast and deterministic: fake answers, no LLM. Runs in CI on every PR.
 """
 
+import pytest
+
 from tests.golden import check_answer
 
 # A fake golden case with only the fields check_answer() reads.
@@ -107,3 +109,24 @@ def test_case_without_language_is_not_checked():
 
     assert result.passed
     assert result.wrong_language is None
+
+
+def test_price_is_not_found_inside_a_bigger_price():
+    case = {"id": "fake-002", "must_contain": ["9.99"]}
+
+    result = check_answer(case, "Titleist Golf Ball costs $29.99.")
+
+    assert result.missing == ["9.99"]
+
+
+@pytest.mark.parametrize(
+    "answer",
+    ["$9.99", "9.99 USD", "price: 9.99."],
+    ids=["usd-after", "start-of-text", "period-after"],
+)
+def test_price_is_found_at_text_boundaries(answer):
+    case = {"id": "fake-003", "must_contain": ["9.99"]}
+
+    result = check_answer(case, answer)
+
+    assert result.missing == []

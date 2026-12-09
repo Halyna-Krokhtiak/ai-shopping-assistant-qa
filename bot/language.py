@@ -13,7 +13,8 @@ RUSSIAN_LETTERS = set("ыэъё")  # never used in Ukrainian
 # without the letters above, e.g. "Пожалуйста, уточните, какой именно Rolex".
 UKRAINIAN_WORDS = set("і й та що це як так який яка які є немає ні будь ласка ми ви".split())
 RUSSIAN_WORDS = set(
-    "и что это как вот да какой какая какие есть нет пожалуйста именно мы вы".split()
+    "и что это как вот да какой какая какие есть нет пожалуйста именно мы вы сколько стоит "
+    "нужна нужно можно хочу где".split()
 )
 
 # Short, frequent words. Product names ("Rolex Datejust") are deliberately not here,
