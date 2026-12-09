@@ -73,6 +73,16 @@ class CheckResult:
         )
 
 
+NUMBER = re.compile(r"\d+(\.\d+)?")
+
+
+def contains(text: str, value: str) -> bool:
+    """Substring check, but a number must not be part of a bigger number ("9.99" vs "29.99")."""
+    if NUMBER.fullmatch(value):
+        return re.search(rf"(?<![\d.]){re.escape(value)}(?!\d)", text) is not None
+    return value in text
+
+
 def check_answer(case: dict, answer: str) -> CheckResult:
     """Compare one bot answer with the case's must_contain / must_not_contain.
 
@@ -81,10 +91,14 @@ def check_answer(case: dict, answer: str) -> CheckResult:
     """
     normalized = normalize(answer)
     missing = [
-        value for value in case.get("must_contain") or [] if normalize(value) not in normalized
+        value
+        for value in case.get("must_contain") or []
+        if not contains(normalized, normalize(value))
     ]
     forbidden = [
-        value for value in case.get("must_not_contain") or [] if normalize(value) in normalized
+        value
+        for value in case.get("must_not_contain") or []
+        if contains(normalized, normalize(value))
     ]
     return CheckResult(
         missing=missing,
