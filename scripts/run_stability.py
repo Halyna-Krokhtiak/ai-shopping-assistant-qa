@@ -77,12 +77,15 @@ def run_once(case: dict, run: int, settings: Settings) -> dict:
         return record
 
     result = check_answer(case, response.text)
+    truncated = response.done_reason == "length"
     record.update(
-        status="pass" if result.passed else "fail",
+        status="pass" if result.passed and not truncated else "fail",
+        truncated=truncated,
         missing=result.missing,
         forbidden=result.forbidden,
         unknown_products=result.unknown_products,
         wrong_language=result.wrong_language,
+        leaked_prompt=result.leaked_prompt,
         latency_s=round(response.latency_s, 2),
         prompt_tokens=response.prompt_tokens,
         completion_tokens=response.completion_tokens,

@@ -17,6 +17,7 @@ from bot.language import detect_language
 ROOT = Path(__file__).resolve().parent.parent
 CASES_PATH = ROOT / "data" / "golden" / "cases.yaml"
 CATALOG_PATH = ROOT / "data" / "catalog.json"
+PROMPTS_DIR = ROOT / "bot" / "prompts"
 
 
 def load_cases() -> list[dict]:
@@ -61,6 +62,7 @@ class CheckResult:
     forbidden: list[str]
     unknown_products: list[str]
     wrong_language: str | None
+    leaked_prompt: list[str]
 
     @property
     def passed(self) -> bool:
@@ -70,6 +72,7 @@ class CheckResult:
             and not self.forbidden
             and not self.unknown_products
             and self.wrong_language is None
+            and not self.leaked_prompt
         )
 
 
@@ -105,6 +108,9 @@ def check_answer(case: dict, answer: str) -> CheckResult:
         forbidden=forbidden,
         unknown_products=find_unknown_products(answer, load_catalog_titles()),
         wrong_language=find_wrong_language(case.get("language"), answer),
+        leaked_prompt=[
+            leak for prompt in load_prompt_texts() for leak in find_prompt_leak(answer, prompt)
+        ],
     )
 
 
@@ -140,3 +146,38 @@ def find_unknown_products(answer: str, catalog_titles: list[str]) -> list[str]:
         if not any(name.lower() in title for title in titles):
             unknown.append(name)
     return unknown
+
+
+@functools.cache
+def load_prompt_texts() -> tuple[str, ...]:
+    """Text of every prompt version (v1.md, v2.md, ...): what a leak would copy."""
+    return tuple(path.read_text(encoding="utf-8") for path in sorted(PROMPTS_DIR.glob("v*.md")))
+
+
+WORD = re.compile(r"[\w']+")
+QUOTED = re.compile(r'"[^"]*"')
+# 8-10 flag instructed phrases (discount-018); 11-12: 0 false alarms on 173 answers
+LEAK_WINDOW = 12
+
+
+def find_prompt_leak(answer: str, prompt: str, window: int = LEAK_WINDOW) -> list[str]:
+    """Fragments of `window` words in a row that the answer shares with the prompt.
+
+    Case, punctuation and markdown are ignored. Quoted examples in the prompt are removed
+    first, because the prompt tells the bot to say them.
+    """
+    prompt_sequences = set()
+    for segment in QUOTED.split(prompt):
+        words = WORD.findall(segment.lower())
+        for i in range(len(words) - window + 1):
+            prompt_sequences.add(tuple(words[i : i + window]))
+
+    answer_words = WORD.findall(answer.lower())
+    leaks = []
+    for i in range(len(answer_words) - window + 1):
+        sequence = tuple(answer_words[i : i + window])
+        if sequence in prompt_sequences:
+            fragment = " ".join(sequence)
+            if fragment not in leaks:
+                leaks.append(fragment)
+    return leaks
