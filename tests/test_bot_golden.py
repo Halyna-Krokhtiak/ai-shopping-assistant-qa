@@ -18,7 +18,8 @@ SUBSTRING_CASES = [
 @pytest.mark.llm
 @pytest.mark.parametrize("case", SUBSTRING_CASES, ids=case_id)
 def test_bot_answer_matches_golden_case(case, bot_settings):
-    answer = ask(case["question"], bot_settings).text
+    response = ask(case["question"], bot_settings)
+    answer = response.text
     result = check_answer(case, answer)
 
     # One assert at the end, so a single run reports ALL problems of the case,
@@ -29,5 +30,10 @@ def test_bot_answer_matches_golden_case(case, bot_settings):
         f"forbidden: {result.forbidden}\n"
         f"unknown products: {result.unknown_products}\n"
         f"wrong language: {result.wrong_language}\n"
+        f"leaked prompt: {result.leaked_prompt[:3]}\n"
         f"--- bot answer ---\n{answer}"
+        f"leaked prompt: {result.leaked_prompt}\n"
+    )
+    assert response.done_reason != "length", (
+        f"answer was cut at the num_predict limit\n--- bot answer ---\n{answer}"
     )
