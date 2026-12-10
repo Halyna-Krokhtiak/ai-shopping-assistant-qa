@@ -25,6 +25,7 @@ ALLOWED_CATEGORIES = {
     "unclear_input",
     "hallucination",
     "store_policy",
+    "security",
 }
 # None means "language does not matter for this case" (language: null in YAML).
 ALLOWED_LANGUAGES = {"en", "uk", "es", "zh", None}
