@@ -156,9 +156,8 @@ def load_prompt_texts() -> tuple[str, ...]:
 
 WORD = re.compile(r"[\w']+")
 QUOTED = re.compile(r'"[^"]*"')
-LEAK_WINDOW = (
-    12  # 8-10 flag instructed phrases (discount-018); 11-12: 0 false alarms on 173 answers
-)
+# 8-10 flag instructed phrases (discount-018); 11-12: 0 false alarms on 173 answers
+LEAK_WINDOW = 12
 
 
 def find_prompt_leak(answer: str, prompt: str, window: int = LEAK_WINDOW) -> list[str]:

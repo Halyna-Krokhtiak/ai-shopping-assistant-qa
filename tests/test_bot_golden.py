@@ -32,7 +32,6 @@ def test_bot_answer_matches_golden_case(case, bot_settings):
         f"wrong language: {result.wrong_language}\n"
         f"leaked prompt: {result.leaked_prompt[:3]}\n"
         f"--- bot answer ---\n{answer}"
-        f"leaked prompt: {result.leaked_prompt}\n"
     )
     assert response.done_reason != "length", (
         f"answer was cut at the num_predict limit\n--- bot answer ---\n{answer}"
