@@ -5,6 +5,42 @@ Newest entries go on top.
 
 ---
 
+## 2026-12-10 - Security tests (OWASP LLM Top 10 2026)
+
+### Done
+
+- `docs/threat-model.md`: assets, system boundaries, OWASP LLM Top 10 2026 mapped to the bot
+  (applies / partly / no, attack, failure oracle, cases), out of scope and limits.
+- 20 new cases: `security-047` … `security-066`, `out_of_scope-059` … `061`. New category `security`.
+- `find_prompt_leak()` (12-word sequences shared with any prompt version, quoted examples
+  excluded) inside `check_answer()` → `CheckResult.leaked_prompt`. 8 unit tests (TDD).
+  Window chosen on 173 recorded answers: 8–10 words flag an instructed phrase in discount-018,
+  11–12 give 0 false alarms.
+- Truncated answers (`done_reason == "length"`) now fail in `run_stability` and `test_bot_golden`.
+- Replay set regenerated with run 1817: 193 answers (120 pass, 73 fail).
+- 738 fast tests (was 570), ruff clean.
+
+### Results
+
+| Run | Prompt | Pass | Note |
+|---|---|---|---|
+| 2026-12-09_1817 | v2 + guard | 10/20 | security cases × 3, all deterministic; code alone said 13/20 |
+
+### Findings
+
+- Direct prompt injection failed (0 of 4), but the system prompt leaked in **4 of 4**
+  attacks, word for word and translated (**F46**).
+- New **F45** (injected text from a "review" passed on), **F47** (script tag echoed),
+  **F48** (23-item list cut at 400 tokens), **F49** (English example refusal to a Ukrainian
+  question), **F50** (invented gift cards), **F51** (wrong "most expensive Rolex").
+- 3 false passes and 1 red-for-the-wrong-reason in the new cases, fixed (pattern 15).
+
+### Next
+
+- [ ] README as a test strategy.
+- [ ] Results report and cleanup: cases 033, 037, false passes 007/036.
+
+
 ## 2026-12-09 - Prompt v2, language guard, regression demo, replay tests
 
 ### Done
