@@ -5,7 +5,7 @@ Newest entries go on top.
 
 ---
 
-## 2026-12-11 - README as a test strategy
+## 2026-12-11 - README as a test strategy, oracle cleanup
 
 ### Done
 
@@ -14,10 +14,12 @@ Newest entries go on top.
   non-determinism, prompt regression, security, results, limitations, quick start, repo map.
 - `docs/how-to-run.md`: all run instructions moved from the README, plus compare_runs,
   perf_report, make_replay_set and judge calibration.
+- not_in_catalog-033: false alarm fixed. "Rolex Smart" matched the honest "немає Rolex smart watch"; now invented smart-watch brands are forbidden instead.
+- availability-036: false pass fixed. The bot read "теніски" (T-shirts) as tennis rackets in Ukrainian ("ракетки"), only the English "Tennis Racket" was forbidden. Added "ракетк".
+- New case flag only_product_ids: the catalog check uses only the case's own products. Catches real products in the wrong role, which the general catalog check cannot (hallucination-007: Iron Golf as a basketball accessory; hallucination-013: F24). allowed_titles() in tests/golden.py, 3 unit tests.
+- Re-run of shipping-025 and availability-037 on prompt v2 (run 1149, 5 runs, interleaved with 2 stable cases).
+- docs/bugs.md: F44 confirmed, F40 seen again, patterns 6, 8, 14 updated.
 
-### Next
-
-- [ ] Cleanup: case not_in_catalog-033, F44 (shipping-025), false passes 007/036.
 
 ## 2026-12-10 - Security tests (OWASP LLM Top 10 2026)
 
