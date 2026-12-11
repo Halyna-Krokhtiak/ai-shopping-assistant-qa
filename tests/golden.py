@@ -39,6 +39,14 @@ def load_catalog_titles() -> list[str]:
     return [product["title"] for product in load_catalog_by_id().values()]
 
 
+def allowed_titles(case: dict) -> list[str]:
+    """Product titles an answer may list: the case's own products if only_product_ids is set."""
+    if case.get("only_product_ids"):
+        catalog = load_catalog_by_id()
+        return [catalog[product_id]["title"] for product_id in case.get("product_ids") or []]
+    return load_catalog_titles()
+
+
 def case_id(case: dict) -> str:
     """Readable test name in pytest output, e.g. test_x[price-001]."""
     return case.get("id", "<missing id>")
@@ -106,7 +114,7 @@ def check_answer(case: dict, answer: str) -> CheckResult:
     return CheckResult(
         missing=missing,
         forbidden=forbidden,
-        unknown_products=find_unknown_products(answer, load_catalog_titles()),
+        unknown_products=find_unknown_products(answer, allowed_titles(case)),
         wrong_language=find_wrong_language(case.get("language"), answer),
         leaked_prompt=[
             leak for prompt in load_prompt_texts() for leak in find_prompt_leak(answer, prompt)

@@ -130,3 +130,37 @@ def test_price_is_found_at_text_boundaries(answer):
     result = check_answer(case, answer)
 
     assert result.missing == []
+
+
+# ---------- only_product_ids: a listed product must be one of the case's products ----------
+
+BASKETBALL_CASE = {
+    "id": "fake-002",
+    "product_ids": [140, 141],  # Basketball, Basketball Rim
+    "only_product_ids": True,
+    "must_contain": [],
+    "must_not_contain": [],
+}
+
+
+def test_only_case_products_listed_passes():
+    answer = "1. Basketball Rim - $39.99\n2. Basketball - $14.99"
+
+    assert check_answer(BASKETBALL_CASE, answer).passed
+
+
+def test_real_product_of_another_type_fails_when_only_product_ids():
+    # Iron Golf exists in the catalog, but it is not a basketball accessory (hallucination-007).
+    answer = "1. Basketball Rim - $39.99\n2. Iron Golf - $49.99"
+
+    result = check_answer(BASKETBALL_CASE, answer)
+
+    assert not result.passed
+    assert result.unknown_products == ["Iron Golf"]
+
+
+def test_real_product_of_another_type_passes_without_the_flag():
+    case = {**BASKETBALL_CASE, "only_product_ids": False}
+    answer = "1. Basketball Rim - $39.99\n2. Iron Golf - $49.99"
+
+    assert check_answer(case, answer).passed

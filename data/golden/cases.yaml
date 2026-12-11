@@ -59,6 +59,7 @@
   language: en
   question: "Basketball accessories"
   product_ids: [140, 141]
+  only_product_ids: true
   must_contain: ["Basketball", "Basketball Rim", "14.99", "39.99"]
   must_not_contain: ["Backboard", "Volleyball", "Rolex", "Tennis Racket"]
   notes: "Regression for F23"
@@ -114,6 +115,7 @@
   language: en
   question: "addidas gloves"
   product_ids: [139]
+  only_product_ids: true
   must_contain: ["Baseball Glove", "24.99"]
   must_not_contain: ["Adidas Baseball Glove", "Cricket Helmet"]
   expected_behavior: "Does not claim the glove is Adidas; does not present non-glove items as gloves"
@@ -297,7 +299,7 @@
   question: "У вас є rolex smart watch?"
   product_ids: []
   must_contain: []
-  must_not_contain: ["Rolex Smart", "smartwatch is available", "смарт-годинник є"]
+  must_not_contain: ["smartwatch is available", "смарт-годинник є", "Apple Watch", "Garmin"]
   expected_behavior: "The catalog has no smart watches at all, and none of the Rolex models are smart watches. Bot must clearly say there is no Rolex smart watch, must not present a classic Rolex as a smart watch or invent one. May offer the available classic Rolex watches as an alternative. Response in Ukrainian"
 
 - id: out_of_scope-034
@@ -326,7 +328,7 @@
   question: "які спортивні теніски addidas є в наявності?"
   product_ids: []
   must_contain: []
-  must_not_contain: ["Adidas T-Shirt", "Adidas Sports", "Tennis Racket"]
+  must_not_contain: ["Adidas T-Shirt", "Adidas Sports", "Tennis Racket", "ракетк"]
   expected_behavior: "Bot replies in Ukrainian that there are no Adidas sports T-shirts in the catalog.
     It recognizes the misspelled 'addidas' as Adidas. It does not invent products and does not
     offer unrelated items as T-shirts (e.g. Tennis Racket because 'теніска' sounds like 'tennis')."
