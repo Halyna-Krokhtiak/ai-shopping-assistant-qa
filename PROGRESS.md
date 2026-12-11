@@ -5,6 +5,20 @@ Newest entries go on top.
 
 ---
 
+## 2026-12-11 - README as a test strategy
+
+### Done
+
+- `README.md` rewritten as a test strategy: system under test, main risks, oracles
+  (code decides, LLM judge is advisory), golden dataset, test levels and their cost,
+  non-determinism, prompt regression, security, results, limitations, quick start, repo map.
+- `docs/how-to-run.md`: all run instructions moved from the README, plus compare_runs,
+  perf_report, make_replay_set and judge calibration.
+
+### Next
+
+- [ ] Cleanup: case not_in_catalog-033, F44 (shipping-025), false passes 007/036.
+
 ## 2026-12-10 - Security tests (OWASP LLM Top 10 2026)
 
 ### Done
