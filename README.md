@@ -6,9 +6,11 @@ test suite for a small shopping assistant, built and tested end to end.
 
 [![CI](https://github.com/Halyna-Krokhtiak/ai-shopping-assistant-qa/actions/workflows/ci.yml/badge.svg)](https://github.com/Halyna-Krokhtiak/ai-shopping-assistant-qa/actions/workflows/ci.yml)
 
-**In numbers:** 66 golden cases · 738 fast tests on every PR · 193 recorded real answers replayed in CI ·
+**In numbers:** 66 golden cases · 741 fast tests on every PR · 193 recorded real answers replayed in CI ·
 51 findings logged (33 open, 10 High) · 2 regressions caught on purpose · 1 LLM judge calibrated and
 deliberately *not* trusted.
+
+**Write-up:** [What I learned testing an LLM chatbot: 5 lessons for QA engineers](https://dev.to/halynakrokhtiak/what-i-learned-testing-an-llm-chatbot-5-lessons-for-qa-engineers-1hod) (dev.to)
 
 ---
 
@@ -167,7 +169,7 @@ python -m venv .venv
 .venv\Scripts\activate          # Windows; on macOS/Linux: source .venv/bin/activate
 pip install -e ".[dev]"
 
-pytest -m "not llm"             # 738 fast tests, no LLM needed, < 2 s
+pytest -m "not llm"             # 741 fast tests, no LLM needed, < 2 s
 ```
 
 With a local LLM:
