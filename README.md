@@ -169,7 +169,7 @@ python -m venv .venv
 .venv\Scripts\activate          # Windows; on macOS/Linux: source .venv/bin/activate
 pip install -e ".[dev]"
 
-pytest -m "not llm"             # 738 fast tests, no LLM needed, < 2 s
+pytest -m "not llm"             # 741 fast tests, no LLM needed, < 2 s
 ```
 
 With a local LLM:
